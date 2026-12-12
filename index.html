@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>共テ暗記</title>
+<meta name="description" content="大学入学共通テスト向けの一問一答暗記アプリ">
+<meta name="theme-color" content="#e4002b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="共テ暗記">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>共テ暗記</h1><span class="due" id="dueLine">読み込み中…</span></header>
+<nav role="tablist">
+<button role="tab" data-t="study" aria-selected="true">学習</button>
+<button role="tab" data-t="stats" aria-selected="false">成績</button>
+<button role="tab" data-t="data" aria-selected="false">設定</button>
+</nav>
+<main>
+<section id="study">
+<div id="setup">
+<div class="row3">
+<div><label for="fSub">科目</label><select id="fSub"></select></div>
+<div><label for="fArea">分野</label><select id="fArea"></select></div>
+<div><label for="fUnit">単元</label><select id="fUnit"></select></div>
+</div>
+<label>答え方</label>
+<div class="seg" id="modeSeg"><button data-m="self" aria-pressed="true">一問一答（自己採点）</button><button data-m="mc" aria-pressed="false">4択</button></div>
+<label class="chk" style="margin-top:8px"><input type="checkbox" id="fWrong"> 間違えた問題だけ</label>
+<label class="chk"><input type="checkbox" id="fAll"> 復習日を待たずに全部出す</label>
+<div class="row" style="margin-top:4px">
+<div><label for="fN">1回の問題数</label><select id="fN"><option>10</option><option selected>20</option><option>50</option><option value="9999">全部</option></select></div>
+<div><label>対象</label><div id="poolInfo" style="font-size:15px;padding-top:10px"></div></div>
+</div>
+<button class="btn" id="startBtn">始める</button>
+<p class="note" id="loadNote"></p>
+</div>
+<div id="play" hidden>
+<div class="top"><span id="prog"></span><button id="quitBtn">やめる</button></div>
+<div class="bar"><i id="progBar" style="width:0"></i></div>
+<div class="card" id="card"></div>
+</div>
+</section>
+<section id="stats" hidden></section>
+<section id="data" hidden>
+<h2>ホーム画面に追加</h2>
+<p class="note">iPhone・iPad：Safariで共有ボタン（□に↑）→「ホーム画面に追加」。Android：Chromeのメニュー（︙）→「ホーム画面に追加」。一度開けば、電波がなくても使えます。</p>
+<h2>問題データ</h2>
+<p id="dataInfo"></p>
+<details>
+<summary>自分で問題を追加する（JSON）</summary>
+<p class="note">プロジェクトのJSON形式（配列）を貼り付けるか、ファイルを選びます。同じ id は上書きされます。追加した問題はこの端末の中だけに入ります。</p>
+<label for="jsonIn">JSONを貼り付け</label>
+<textarea id="jsonIn" rows="6" placeholder='[{"id":"geo-9001","subject":"地理","unit":"地形","question":"…","answer":"…","explanation":"…","source":"…","frequency":3,"difficulty":2}]'></textarea>
+<button class="btn" id="importBtn">追加する</button>
+<label for="fileIn" style="margin-top:14px">またはファイルを選ぶ（.json、複数可）</label>
+<input type="file" id="fileIn" accept=".json,application/json" multiple style="min-height:44px">
+<p class="msg" id="impMsg"></p>
+<button class="btn sub" id="clearImp">追加した問題を消す</button>
+</details>
+<h2>学習記録</h2>
+<p class="note">学習記録はこの端末のブラウザの中だけに保存されます。機種変更や別の端末に移すときは、コピーして貼り付けてください。</p>
+<button class="btn sub" id="copyBtn">学習記録をコピー（バックアップ）</button>
+<details>
+<summary>バックアップから戻す</summary>
+<label for="restoreIn">コピーした学習記録を貼り付け</label>
+<textarea id="restoreIn" rows="4"></textarea>
+<button class="btn sub" id="restoreBtn">戻す</button>
+</details>
+<button class="btn sub" id="resetBtn">学習記録をリセット</button>
+<p class="msg" id="dataMsg"></p>
+<p class="note" id="verInfo"></p>
+</section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
