@@ -13,10 +13,17 @@ const encDir = path.join(root, 'enc');
 const ITER = 300000;
 const b64 = u => Buffer.from(u).toString('base64');
 
+let RAW = null;
 async function derive(salt) {
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw.normalize('NFKC').trim()), 'PBKDF2', false, ['deriveBits']);
   const raw = await crypto.subtle.deriveBits({name: 'PBKDF2', salt, iterations: ITER, hash: 'SHA-256'}, base, 256);
+  RAW = raw;
   return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
+}
+// 中身が変わっていないファイルは暗号化し直さない（リポジトリが大きくならないように）。比較には鍵つきハッシュを使う
+async function mac(bytes) {
+  const k = await crypto.subtle.importKey('raw', RAW, {name: 'HMAC', hash: 'SHA-256'}, false, ['sign']);
+  return b64(new Uint8Array(await crypto.subtle.sign('HMAC', k, bytes))).slice(0, 22);
 }
 async function enc(key, bytes) {
   const iv = crypto.getRandomValues(new Uint8Array(12));
@@ -24,25 +31,34 @@ async function enc(key, bytes) {
   const out = new Uint8Array(12 + ct.length); out.set(iv); out.set(ct, 12); return out;
 }
 // 同じパスワードなら salt を使い回す（端末に保存した鍵がそのまま使える）
-let salt = null;
+let salt = null, oldMac = {};
 const metaPath = path.join(encDir, 'meta.json');
 if (fs.existsSync(metaPath)) {
   const m = JSON.parse(fs.readFileSync(metaPath, 'utf8'));
+  oldMac = m.mac || {};
   const s = Buffer.from(m.salt, 'base64'), k = await derive(s), u = Buffer.from(m.check, 'base64');
-  try { await crypto.subtle.decrypt({name: 'AES-GCM', iv: u.subarray(0, 12)}, k, u.subarray(12)); salt = s; } catch (e) {}
+  try { await crypto.subtle.decrypt({name: 'AES-GCM', iv: u.subarray(0, 12)}, k, u.subarray(12)); salt = s; } catch (e) { oldMac = {}; }
 }
 salt ??= crypto.getRandomValues(new Uint8Array(16));
 const key = await derive(salt);
 
-fs.rmSync(encDir, {recursive: true, force: true}); fs.mkdirSync(encDir);
-const files = [];
+fs.mkdirSync(encDir, {recursive: true});
+const files = [], macs = {}, keep = new Set(['meta.json']);
+let changed = 0;
 (function walk(d) { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); fs.statSync(p).isDirectory() ? walk(p) : f.endsWith('.json') && files.push(p); } })(path.join(src, 'data'));
 for (const f of files.sort()) {
   const rel = path.relative(path.join(src, 'data'), f).split(path.sep).join('_').replace(/\.json$/, '');
-  JSON.parse(fs.readFileSync(f, 'utf8'));   // 壊れたJSONを入れない
-  fs.writeFileSync(path.join(encDir, rel + '.bin'), await enc(key, fs.readFileSync(f)));
+  const bytes = fs.readFileSync(f);
+  JSON.parse(bytes.toString('utf8'));   // 壊れたJSONを入れない
+  const out = path.join(encDir, rel + '.bin'); keep.add(rel + '.bin');
+  macs[rel] = await mac(bytes);
+  if (oldMac[rel] === macs[rel] && fs.existsSync(out)) continue;
+  fs.writeFileSync(out, await enc(key, bytes)); changed++;
 }
-const check = await enc(key, new TextEncoder().encode('kyote-anki-ok'));
-fs.writeFileSync(metaPath, JSON.stringify({v: 1, salt: b64(salt), iter: ITER, check: b64(check)}));
+for (const f of fs.readdirSync(encDir)) if (!keep.has(f)) fs.rmSync(path.join(encDir, f));
+let check;
+try { const m = JSON.parse(fs.readFileSync(metaPath, 'utf8')); if (Buffer.from(m.salt, 'base64').equals(Buffer.from(salt))) check = Buffer.from(m.check, 'base64'); } catch (e) {}
+check ??= await enc(key, new TextEncoder().encode('kyote-anki-ok'));
+fs.writeFileSync(metaPath, JSON.stringify({v: 1, salt: b64(salt), iter: ITER, check: b64(check), mac: macs}));
 fs.copyFileSync(path.join(src, 'index.html'), path.join(root, 'index.html'));
-console.log(`暗号化 ${files.length}ファイル → enc/`);
+console.log(`暗号化 ${files.length}ファイル（作り直し ${changed}）→ enc/`);
