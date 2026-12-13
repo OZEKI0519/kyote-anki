@@ -1,12 +1,12 @@
 "use strict";
 {
-const APP_VERSION = "1.0.0";
+const APP_VERSION = "1.1.0";
 const KEY = "kyote-anki-v1", STEPS = [3, 7, 14, 30, 60, 120];
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 // ---------- 保存 ----------
-let st = {p: {}, imp: [], mode: "self"};
+let st = {p: {}, imp: [], mode: "self", dir: "fwd"};
 try { const v = JSON.parse(localStorage.getItem(KEY)); if (v) st = Object.assign(st, v); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
 const ymd = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
@@ -39,7 +39,7 @@ const isDue = q => { const p = st.p[q.id]; return !p || p.due <= today(); };
 // ---------- 絞り込み ----------
 const opts = (el, list) => { const v = el.value; el.innerHTML = '<option value="">すべて</option>' + list.map(s => `<option>${esc(s)}</option>`).join(""); el.value = list.includes(v) ? v : ""; };
 function fillSub() { opts($("#fSub"), subjects()); fillArea(); }
-function fillArea() { const s = $("#fSub").value; opts($("#fArea"), uniq(ALL.filter(q => !s || q.subject === s).map(q => q.area))); fillUnit(); }
+function fillArea() { showDir(); const s = $("#fSub").value; opts($("#fArea"), uniq(ALL.filter(q => !s || q.subject === s).map(q => q.area))); fillUnit(); }
 function fillUnit() { const s = $("#fSub").value, a = $("#fArea").value; opts($("#fUnit"), uniq(ALL.filter(q => (!s || q.subject === s) && (!a || q.area === a)).map(q => q.unit))); info(); }
 function pool() {
   const s = $("#fSub").value, a = $("#fArea").value, u = $("#fUnit").value, w = $("#fWrong").checked, all = $("#fAll").checked;
@@ -57,6 +57,16 @@ $("#fArea").addEventListener("change", fillUnit);
 const setMode = m => { st.mode = m; save(); document.querySelectorAll("#modeSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === m)); };
 document.querySelectorAll("#modeSeg button").forEach(b => b.onclick = () => setMode(b.dataset.m));
 setMode(st.mode);
+// 英単語の出題の向き：英語→日本語（fwd）／日本語→英語（rev）
+const setDir = d => { st.dir = d; save(); document.querySelectorAll("#dirSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.d === d)); };
+document.querySelectorAll("#dirSeg button").forEach(b => b.onclick = () => setDir(b.dataset.d));
+setDir(st.dir || "fwd");
+const isVocab = q => q.area === "英単語";
+const showDir = () => { const s = $("#fSub").value; $("#dirBox").hidden = !ALL.some(q => isVocab(q) && (!s || q.subject === s)); };
+// 向きに応じて「問い」と「答え」を入れ替える
+const rev = q => st.dir === "rev" && isVocab(q);
+const Q = q => rev(q) ? q.answer : q.question;
+const A = q => rev(q) ? q.question : q.answer;
 
 // ---------- 出題 ----------
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -73,7 +83,7 @@ $("#quitBtn").onclick = () => end();
 // 4択の誤答：同じ単元 → 同じ分野 → 同じ科目の答えから選ぶ
 function distractors(q) {
   let d = [];
-  const add = list => { for (const a of shuffle(uniq(list.map(x => x.answer)))) if (a !== q.answer && !d.includes(a) && d.length < 3) d.push(a); };
+  const add = list => { for (const a of shuffle(uniq(list.map(A)))) if (a !== A(q) && !d.includes(a) && d.length < 3) d.push(a); };
   add(ALL.filter(x => x.subject === q.subject && x.unit === q.unit));
   if (d.length < 3) add(ALL.filter(x => x.subject === q.subject && x.area === q.area));
   if (d.length < 3) add(ALL.filter(x => x.subject === q.subject));
@@ -84,10 +94,12 @@ function show() {
   answered = false; const q = queue[idx];
   $("#prog").textContent = `${idx + 1} / ${queue.length}`; $("#progBar").style.width = idx / queue.length * 100 + "%";
   const p = st.p[q.id], tag = !p ? "新規" : p.last === 0 ? "前回×" : "復習";
-  let html = `<div class="meta"><span>${esc(q.subject)}・${esc(q.unit)}</span><span>${tag}・頻度${"★".repeat(q.frequency || 0)}</span></div><div class="q">${esc(q.question)}</div>`;
+  const sys = q.systan ? `・シス単${q.systan}` : "";
+  const qcls = isVocab(q) && !rev(q) ? "q word" : "q";
+  let html = `<div class="meta"><span>${esc(q.subject)}・${esc(q.unit)}${sys}</span><span>${tag}・頻度${"★".repeat(q.frequency || 0)}</span></div><div class="${qcls}">${esc(Q(q))}</div>`;
   const d = st.mode === "mc" ? distractors(q) : [];
   if (st.mode === "mc" && d.length === 3) {
-    const ch = shuffle([q.answer, ...d]);
+    const ch = shuffle([A(q), ...d]);
     html += `<div class="choices">${ch.map((c, i) => `<button data-i="${i}">${i + 1}. ${esc(c)}</button>`).join("")}</div><div id="after"></div>`;
     $("#card").innerHTML = html;
     $("#card").querySelectorAll(".choices button").forEach(b => b.onclick = () => choose(b, ch));
@@ -96,7 +108,30 @@ function show() {
     $("#card").innerHTML = html; $("#reveal").onclick = reveal;
   }
 }
-const ansHtml = q => `<div class="ans"><b>${esc(q.answer)}</b><p class="ex">${esc(q.explanation)}</p>${q.source ? `<div class="src">出典：${esc(q.source)}</div>` : ""}</div>`;
+// 英単語は、発音・読み上げ・例文も表示する
+const canSpeak = "speechSynthesis" in window;
+function speak(text) {
+  if (!canSpeak) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; u.rate = 0.9;
+  const v = speechSynthesis.getVoices().find(v => /^en[-_]US/i.test(v.lang)) || speechSynthesis.getVoices().find(v => /^en/i.test(v.lang));
+  if (v) u.voice = v;
+  speechSynthesis.speak(u);
+}
+const sayBtn = (t, label) => canSpeak ? `<button class="say" data-say="${esc(t)}" aria-label="${esc(label)}">🔊</button>` : "";
+function ansHtml(q) {
+  let h = `<div class="ans">`;
+  if (isVocab(q)) {
+    h += `<div class="word"><b class="en">${esc(q.question)}</b>${sayBtn(q.question, "発音を聞く")}${q.pronunciation ? `<span class="pron">${esc(q.pronunciation)}</span>` : ""}</div>`;
+    h += `<b>${esc(q.answer)}</b>`;
+    if (q.example) h += `<div class="eg"><p lang="en">${esc(q.example)}${sayBtn(q.example, "例文を聞く")}</p>${q.example_ja ? `<p>${esc(q.example_ja)}</p>` : ""}</div>`;
+  } else h += `<b>${esc(q.answer)}</b>`;
+  h += `<p class="ex">${esc(q.explanation)}</p>`;
+  if (q.systan) h += `<div class="src">システム英単語 ${esc(q.systan)}番</div>`;
+  if (q.source) h += `<div class="src">出典：${esc(q.source)}</div>`;
+  return h + `</div>`;
+}
+document.addEventListener("click", e => { const b = e.target.closest(".say"); if (b) speak(b.dataset.say); });
 function reveal() {
   const q = queue[idx]; answered = true;
   $("#after").innerHTML = ansHtml(q) + `<div class="grade"><button class="g0" id="gx">× まちがい</button><button class="g1" id="go">○ 正解</button></div>`;
@@ -104,8 +139,8 @@ function reveal() {
 }
 function choose(b, ch) {
   if (answered) return; answered = true;
-  const q = queue[idx], ok = ch[+b.dataset.i] === q.answer;
-  $("#card").querySelectorAll(".choices button").forEach(x => { if (ch[+x.dataset.i] === q.answer) x.classList.add("right"); else if (x === b) x.classList.add("wrong"); x.disabled = true; });
+  const q = queue[idx], ok = ch[+b.dataset.i] === A(q);
+  $("#card").querySelectorAll(".choices button").forEach(x => { if (ch[+x.dataset.i] === A(q)) x.classList.add("right"); else if (x === b) x.classList.add("wrong"); x.disabled = true; });
   record(q, ok ? 1 : 0);
   $("#after").innerHTML = ansHtml(q) + `<button class="btn" id="next">${ok ? "○ 正解" : "× まちがい"}　次へ</button>`;
   $("#next").onclick = next;
@@ -165,10 +200,10 @@ function dataInfo() {
   $("#dataInfo").textContent = `${by || "問題なし"}（うち自分で追加 ${st.imp.length}問）。データ版 ${DATA_VER || "—"}。学習記録 ${Object.keys(st.p).length}問分。`;
   $("#verInfo").textContent = `アプリ版 ${APP_VERSION}`;
 }
-$("#copyBtn").onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify({p: st.p, imp: st.imp, mode: st.mode})); $("#dataMsg").textContent = "コピーしました。メモアプリなどに貼って保管してください"; } catch (e) { $("#dataMsg").textContent = "コピーできませんでした"; } };
+$("#copyBtn").onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify({p: st.p, imp: st.imp, mode: st.mode, dir: st.dir})); $("#dataMsg").textContent = "コピーしました。メモアプリなどに貼って保管してください"; } catch (e) { $("#dataMsg").textContent = "コピーできませんでした"; } };
 $("#restoreBtn").onclick = () => {
   try { const v = JSON.parse($("#restoreIn").value); if (!v || typeof v.p !== "object") throw 0;
-    st = {p: v.p, imp: Array.isArray(v.imp) ? v.imp : [], mode: v.mode || "self"}; save(); rebuild(); fillSub(); dataInfo(); $("#restoreIn").value = ""; $("#dataMsg").textContent = "学習記録を戻しました"; }
+    st = {p: v.p, imp: Array.isArray(v.imp) ? v.imp : [], mode: v.mode || "self", dir: v.dir || "fwd"}; save(); rebuild(); fillSub(); dataInfo(); $("#restoreIn").value = ""; $("#dataMsg").textContent = "学習記録を戻しました"; }
   catch (e) { $("#dataMsg").textContent = "学習記録として読めませんでした"; }
 };
 let armed = "";
