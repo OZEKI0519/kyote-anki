@@ -1,12 +1,12 @@
 "use strict";
 {
-const APP_VERSION = "1.1.0";
+const APP_VERSION = "1.2.0";
 const KEY = "kyote-anki-v1", STEPS = [3, 7, 14, 30, 60, 120];
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 // ---------- 保存 ----------
-let st = {p: {}, imp: [], mode: "self", dir: "fwd"};
+let st = {p: {}, imp: [], mode: "self", dir: "fwd", kkOpen: false};
 try { const v = JSON.parse(localStorage.getItem(KEY)); if (v) st = Object.assign(st, v); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
 const ymd = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
@@ -31,7 +31,8 @@ async function loadData() {
   }));
   BASE = lists.flat();
 }
-const rebuild = () => { const m = new Map(); for (const q of [...BASE, ...st.imp]) m.set(q.id, {area: q.area || q.unit, ...q}); ALL = [...m.values()]; };
+let BYID = new Map();
+const rebuild = () => { const m = new Map(); for (const q of [...BASE, ...st.imp]) m.set(q.id, {area: q.area || q.unit, ...q}); ALL = [...m.values()]; BYID = m; };
 const uniq = a => [...new Set(a)];
 const subjects = () => uniq(ALL.map(q => q.subject));
 const isDue = q => { const p = st.p[q.id]; return !p || p.due <= today(); };
@@ -39,7 +40,7 @@ const isDue = q => { const p = st.p[q.id]; return !p || p.due <= today(); };
 // ---------- 絞り込み ----------
 const opts = (el, list) => { const v = el.value; el.innerHTML = '<option value="">すべて</option>' + list.map(s => `<option>${esc(s)}</option>`).join(""); el.value = list.includes(v) ? v : ""; };
 function fillSub() { opts($("#fSub"), subjects()); fillArea(); }
-function fillArea() { showDir(); const s = $("#fSub").value; opts($("#fArea"), uniq(ALL.filter(q => !s || q.subject === s).map(q => q.area))); fillUnit(); }
+function fillArea() { showDir(); showKk(); const s = $("#fSub").value; opts($("#fArea"), uniq(ALL.filter(q => !s || q.subject === s).map(q => q.area))); fillUnit(); }
 function fillUnit() { const s = $("#fSub").value, a = $("#fArea").value; opts($("#fUnit"), uniq(ALL.filter(q => (!s || q.subject === s) && (!a || q.area === a)).map(q => q.unit))); info(); }
 function pool() {
   const s = $("#fSub").value, a = $("#fArea").value, u = $("#fUnit").value, w = $("#fWrong").checked, all = $("#fAll").checked;
@@ -62,6 +63,10 @@ const setDir = d => { st.dir = d; save(); document.querySelectorAll("#dirSeg but
 document.querySelectorAll("#dirSeg button").forEach(b => b.onclick = () => setDir(b.dataset.d));
 setDir(st.dir || "fwd");
 const isVocab = q => q.area === "英単語";
+// 地理の過去問：答えのあとに「この知識で解ける過去問」カードを出す。最初から開くかどうかを選べる
+const showKk = () => { const s = $("#fSub").value; $("#kkBox").hidden = !ALL.some(q => q.kakomon && (!s || q.subject === s)); };
+$("#fKk").checked = !!st.kkOpen;
+$("#fKk").addEventListener("change", () => { st.kkOpen = $("#fKk").checked; save(); });
 const showDir = () => { const s = $("#fSub").value; $("#dirBox").hidden = !ALL.some(q => isVocab(q) && (!s || q.subject === s)); };
 // 向きに応じて「問い」と「答え」を入れ替える
 const rev = q => st.dir === "rev" && isVocab(q);
@@ -80,27 +85,40 @@ $("#startBtn").onclick = () => {
 };
 $("#quitBtn").onclick = () => end();
 
-// 4択の誤答：同じ単元 → 同じ分野 → 同じ科目の答えから選ぶ
+// 4択の誤答：同じ単元 → 同じ分野 → 同じ科目の答えから選ぶ（選択肢つき・並べ替えの問題の答えは使わない）
+const ownChoices = q => Array.isArray(q.choices) && q.choices.length > 1 && q.type !== "order";
+const canMc = x => !ownChoices(x) && x.type !== "order";
 function distractors(q) {
   let d = [];
-  const add = list => { for (const a of shuffle(uniq(list.map(A)))) if (a !== A(q) && !d.includes(a) && d.length < 3) d.push(a); };
-  add(ALL.filter(x => x.subject === q.subject && x.unit === q.unit));
+  const add = list => { for (const a of shuffle(uniq(list.filter(canMc).map(A)))) if (a !== A(q) && !d.includes(a) && d.length < 3) d.push(a); };
+  add(ALL.filter(x => x.subject === q.subject && x.area === q.area && x.unit === q.unit));
   if (d.length < 3) add(ALL.filter(x => x.subject === q.subject && x.area === q.area));
   if (d.length < 3) add(ALL.filter(x => x.subject === q.subject));
   return d;
 }
+const TYPE = {qa: "一問一答", tf: "正誤", choice4: "4択", combo: "組合せ", order: "並べ替え", cloze: "穴埋め"};
+const IMP = {D: "最重要", L: "重要", B: "本文外の太字"};
+// 教科書の穴埋め文：空欄（＿＿）を、出題中は下線、答えでは太字の答えにする
+const BLANK = "＿＿";
+const clozeQ = q => q.question.split(BLANK).map(esc).join('<span class="blank">　？　</span>');
+const filled = q => q.question.split(BLANK).map(esc).join(`<b class="fill">${esc(q.answer)}</b>`);
+const examOf = q => String(q.source || "").split(" / ")[0];
 function show() {
   if (idx >= queue.length) return end();
   answered = false; const q = queue[idx];
   $("#prog").textContent = `${idx + 1} / ${queue.length}`; $("#progBar").style.width = idx / queue.length * 100 + "%";
   const p = st.p[q.id], tag = !p ? "新規" : p.last === 0 ? "前回×" : "復習";
   const sys = q.systan ? `・シス単${q.systan}` : "";
-  const qcls = isVocab(q) && !rev(q) ? "q word" : "q";
-  let html = `<div class="meta"><span>${esc(q.subject)}・${esc(q.unit)}${sys}</span><span>${tag}・頻度${"★".repeat(q.frequency || 0)}</span></div><div class="${qcls}">${esc(Q(q))}</div>`;
-  const d = st.mode === "mc" ? distractors(q) : [];
-  if (st.mode === "mc" && d.length === 3) {
-    const ch = shuffle([A(q), ...d]);
-    html += `<div class="choices">${ch.map((c, i) => `<button data-i="${i}">${i + 1}. ${esc(c)}</button>`).join("")}</div><div id="after"></div>`;
+  const qcls = (isVocab(q) && !rev(q) ? "q word" : "q") + (Q(q).length > 70 ? " long" : "");
+  const kind = [TYPE[q.type], IMP[q.imp]].filter(Boolean).map(t => `<span class="tag">${esc(t)}</span>`).join("");
+  const qtext = q.type === "cloze" && !rev(q) ? clozeQ(q) : esc(Q(q));
+  let html = `<div class="meta"><span>${kind}${esc(q.subject)}・${esc(q.unit)}${sys}</span><span>${tag}・頻度${"★".repeat(q.frequency || 0)}</span></div><div class="${qcls}">${qtext}</div>`;
+  // 正誤・4択・組合せは、問題についている選択肢で答える（4択は毎回並べ替える）
+  let ch = null;
+  if (ownChoices(q)) ch = q.type === "choice4" ? shuffle([...q.choices]) : q.choices;
+  else if (st.mode === "mc" && canMc(q)) { const d = distractors(q); if (d.length === 3) ch = shuffle([A(q), ...d]); }
+  if (ch) {
+    html += `<div class="choices${ch.length === 2 ? " two" : ""}">${ch.map((c, i) => `<button data-i="${i}">${i + 1}. ${esc(c)}</button>`).join("")}</div><div id="after"></div>`;
     $("#card").innerHTML = html;
     $("#card").querySelectorAll(".choices button").forEach(b => b.onclick = () => choose(b, ch));
   } else {
@@ -125,11 +143,40 @@ function ansHtml(q) {
     h += `<div class="word"><b class="en">${esc(q.question)}</b>${sayBtn(q.question, "発音を聞く")}${q.pronunciation ? `<span class="pron">${esc(q.pronunciation)}</span>` : ""}</div>`;
     h += `<b>${esc(q.answer)}</b>`;
     if (q.example) h += `<div class="eg"><p lang="en">${esc(q.example)}${sayBtn(q.example, "例文を聞く")}</p>${q.example_ja ? `<p>${esc(q.example_ja)}</p>` : ""}</div>`;
-  } else h += `<b>${esc(q.answer)}</b>`;
+  } else {
+    h += `<b>${esc(q.answer)}</b>`;
+    if (q.alt?.length) h += `<div class="sub">別解：${esc(q.alt.join("・"))}</div>`;
+    if (q.reading?.length) h += `<div class="sub">読み：${esc(q.reading.join("／"))}</div>`;
+    if (q.type === "cloze") h += `<p class="sent">${filled(q)}</p>`;
+  }
   h += `<p class="ex">${esc(q.explanation)}</p>`;
+  if (q.book) h += `<div class="box"><h4>教科書の図・欄外・コラムから</h4>${esc(q.book)}</div>`;
+  if (q.caution) h += `<div class="box warn"><h4>取り違え注意</h4>${esc(q.caution)}</div>`;
+  if (q.writing) h += `<div class="box warn"><h4>書き取りの注意</h4>${esc(q.writing)}</div>`;
+  h += bookLinks(q) + examLinks(q) + kakomonCard(q);
   if (q.systan) h += `<div class="src">システム英単語 ${esc(q.systan)}番</div>`;
-  if (q.source) h += `<div class="src">出典：${esc(q.source)}</div>`;
+  if (q.source) h += `<div class="src">出典：${esc(q.kakomon ? examOf(q) : q.source)}</div>`;
   return h + `</div>`;
+}
+// 過去問 → 教科書：解くのに使う教科書の太字と、そのページ
+function bookLinks(q) {
+  const its = (q.tb || []).map(id => BYID.get(id)).filter(Boolean).slice(0, 6);
+  const pg = String(q.source || "").split(" / ")[1] || "";
+  if (!its.length && !pg) return "";
+  return `<div class="box book"><h4>教科書で確かめる</h4>${pg ? `<div class="pgs">${esc(pg)}</div>` : ""}${its.map(it => `<div>・${filled(it)} <span class="pgs">p.${esc(it.page)}</span></div>`).join("")}</div>`;
+}
+// 教科書の太字 → その語が出た共テ・センターの問題
+function examLinks(q) {
+  const ks = (q.kt || []).map(id => BYID.get(id)).filter(Boolean);
+  if (!ks.length) return "";
+  return `<div class="box"><h4>この語が出た共テ・センター（${ks.length}問）</h4>${ks.slice(0, 4).map(k => `<div><span class="yr">${esc(examOf(k).replace(/ (地理|旧地理).*$/, ""))}</span>${esc(k.kakomon ? k.kakomon.title : k.question.split("\n")[0])}</div>`).join("")}</div>`;
+}
+// この知識で解ける過去問：どんな問題か → 必要な知識 → こう解く → 正解
+function kakomonCard(q) {
+  const k = q.kakomon; if (!k) return "";
+  const sec = (n, t, v) => v ? `<div class="ksec"><h5><i>${n}</i>${t}</h5>${esc(v)}</div>` : "";
+  return `<details class="kk"${st.kkOpen ? " open" : ""}><summary>この知識で解ける過去問 ▸ <span class="yr">${esc(examOf(q))}</span></summary>
+    <h4>${esc(k.title)}</h4>${sec(1, "どんな問題だったか", k.gaiyou)}${sec(2, "必要な知識", k.hitsuyou)}${sec(3, "こう解く", k.tokikata)}${sec(4, "正解と解説", k.seikai)}</details>`;
 }
 document.addEventListener("click", e => { const b = e.target.closest(".say"); if (b) speak(b.dataset.say); });
 function reveal() {
@@ -200,10 +247,10 @@ function dataInfo() {
   $("#dataInfo").textContent = `${by || "問題なし"}（うち自分で追加 ${st.imp.length}問）。データ版 ${DATA_VER || "—"}。学習記録 ${Object.keys(st.p).length}問分。`;
   $("#verInfo").textContent = `アプリ版 ${APP_VERSION}`;
 }
-$("#copyBtn").onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify({p: st.p, imp: st.imp, mode: st.mode, dir: st.dir})); $("#dataMsg").textContent = "コピーしました。メモアプリなどに貼って保管してください"; } catch (e) { $("#dataMsg").textContent = "コピーできませんでした"; } };
+$("#copyBtn").onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify({p: st.p, imp: st.imp, mode: st.mode, dir: st.dir, kkOpen: st.kkOpen})); $("#dataMsg").textContent = "コピーしました。メモアプリなどに貼って保管してください"; } catch (e) { $("#dataMsg").textContent = "コピーできませんでした"; } };
 $("#restoreBtn").onclick = () => {
   try { const v = JSON.parse($("#restoreIn").value); if (!v || typeof v.p !== "object") throw 0;
-    st = {p: v.p, imp: Array.isArray(v.imp) ? v.imp : [], mode: v.mode || "self", dir: v.dir || "fwd"}; save(); rebuild(); fillSub(); dataInfo(); $("#restoreIn").value = ""; $("#dataMsg").textContent = "学習記録を戻しました"; }
+    st = {p: v.p, imp: Array.isArray(v.imp) ? v.imp : [], mode: v.mode || "self", dir: v.dir || "fwd", kkOpen: !!v.kkOpen}; $("#fKk").checked = st.kkOpen; save(); rebuild(); fillSub(); dataInfo(); $("#restoreIn").value = ""; $("#dataMsg").textContent = "学習記録を戻しました"; }
   catch (e) { $("#dataMsg").textContent = "学習記録として読めませんでした"; }
 };
 let armed = "";
