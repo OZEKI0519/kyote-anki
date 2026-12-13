@@ -418,6 +418,10 @@ body[data-mode=en] #fcard,body[data-mode=sys] #fcard{background:#FFFEF3}
 .eeg .say{min-width:34px;min-height:34px;font-size:15px;box-shadow:1px 1px 0 var(--ink);margin-left:4px}
 .eex{font-size:14.5px;line-height:1.8;color:var(--ink)}
 .eex b{display:block;font-size:12.5px;color:var(--ink2);margin-top:8px}
+.eex.e2{margin-top:10px;padding-top:2px;border-top:1px dashed var(--line)}
+.eex.e2 b{margin-top:6px;margin-bottom:2px}
+.eli .ex .e2{display:block;margin-top:6px;padding-top:4px;border-top:1px dashed var(--line)}
+.eli .ex .e2 b{display:block;font-size:12px;color:var(--ink2)}
 .esrc{font-size:12.5px;color:var(--ink2);margin-top:6px}
 .ehint{color:var(--ink3);font-size:13px;margin-top:14px}
 .ebadge{display:inline-flex;align-items:center;gap:4px;border:2px solid var(--ink);background:var(--en-l);border-radius:8px;padding:2px 8px;font-weight:900;font-size:14px;margin-bottom:12px}
@@ -2319,6 +2323,7 @@ function eCardFill(w, flipped){
       <div class="emean">${esc(w.m)}</div>
       ${w.x ? `<div class="eeg"><p lang="en">${esc(w.x)} ${sayBtn(w.x, '例文を聞く')}</p>${w.xj ? `<p>${esc(w.xj)}</p>` : ''}</div>` : ''}
       ${w.e ? `<div class="eex">${esc(w.e)}</div>` : ''}
+      ${w.e2 ? `<div class="eex e2"><b>さらに詳しく</b>${esc(w.e2)}</div>` : ''}
       ${w.src ? `<div class="esrc">${esc(w.src)}</div>` : ''}
       <div class="ehint">左へはらう＝覚えた　右へはらう＝まだ</div></div>`;
   }
@@ -2332,7 +2337,7 @@ const EL = {q:'', sheet:false, dir:'fwd', u:'all', open:new Set()};
 function openEList(){ EL.open = new Set(); EL.u = 'all'; show('elist'); renderEList(); }
 function eListItems(){
   const q = EL.q.trim().toLowerCase();
-  return VD.items.filter(w => (EL.u === 'all' || w.u === EL.u) && (!q || (/^\d+$/.test(q) ? String(w.n || '') === q : (w.w + ' ' + w.m + ' ' + (w.e || '')).toLowerCase().includes(q))));
+  return VD.items.filter(w => (EL.u === 'all' || w.u === EL.u) && (!q || (/^\d+$/.test(q) ? String(w.n || '') === q : (w.w + ' ' + w.m + ' ' + (w.e || '') + ' ' + (w.e2 || '')).toLowerCase().includes(q))));
 }
 function renderEList(){
   const arr = eListItems();
@@ -2350,7 +2355,7 @@ function renderEList(){
       <span class="no">${w.n || i + 1}</span>
       <div><div class="wd"><span class="wt">${esc(w.w)}</span><small>${esc(w.p || '')}</small></div><div class="an">${esc(w.m)}</div></div>
       <div class="side">${w.n && VD.key === 'en' ? `シス単 ${w.n}<br>` : ''}${w.c ? `23回中${w.c}回<br>` : ''}${r ? (r.last === 0 ? '<b style="color:var(--red)">まだ</b>' : '覚えた') : ''}</div>
-      <div class="ex">${sayBtn(w.w, '発音を聞く')}${w.x ? ` <b lang="en">${esc(w.x)}</b>　${esc(w.xj || '')}<br>` : '<br>'}${esc(w.e || '')}${w.src ? `<br><small>${esc(w.src)}</small>` : ''}</div></div>`;
+      <div class="ex">${sayBtn(w.w, '発音を聞く')}${w.x ? ` <b lang="en">${esc(w.x)}</b>　${esc(w.xj || '')}<br>` : '<br>'}${esc(w.e || '')}${w.e2 ? `<span class="e2"><b>さらに詳しく</b>${esc(w.e2)}</span>` : ''}${w.src ? `<br><small>${esc(w.src)}</small>` : ''}</div></div>`;
   }).join('') || '<p>見つかりませんでした。</p>';
   $('#eLPlay').disabled = !arr.length;
 }
