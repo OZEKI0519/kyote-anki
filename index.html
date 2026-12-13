@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>共テ暗記道場</title>
+<meta name="claude:search" content="共通テスト対策の暗記アプリ。地理の教科書・共テ過去問の一問一答と、共テ英単語・システム英単語のカードをスワイプで覚える。パスワードで開く、黄色と青のカード型の学習アプリ。">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#1D6F8C">
 <link rel="manifest" href="manifest.webmanifest">
@@ -394,8 +395,9 @@ body.locked .wrap{display:none}
 :root{--en:#E9B400;--en-bg:#FFF8DB;--en-l:#FFF1B8}
 body[data-mode=en],body[data-mode=sys]{--c:var(--en);background-color:#FFFBEA;--grid:#F6EBC2}
 body[data-mode=en] .page,body[data-mode=sys] .page{background:#FFFEF6}
-.tab[data-s=en],.tab[data-s=sys]{background:#F7D64A;color:var(--ink)}
+.tab[data-s=en],.tab[data-s=sys],.tab[data-s=listen]{background:#F7D64A;color:var(--ink)}
 .tab[data-s=sys]{background:#F2C94C}
+.tab[data-s=listen]{background:#EDBE3A}
 body[data-mode=en] .btn,body[data-mode=sys] .btn,
 body[data-mode=en] .kunits button.on,body[data-mode=sys] .kunits button.on,
 body[data-mode=en] .numset button.on,body[data-mode=sys] .numset button.on,
@@ -429,18 +431,23 @@ body[data-mode=en] #fcard,body[data-mode=sys] #fcard{background:#FFFEF3}
 .ebadges{display:flex;gap:6px;flex-wrap:wrap}
 .kunits button.on .n{opacity:1}
 .tab{white-space:nowrap}
-@media (max-width:780px){.tabs{gap:3px;padding-left:0}.tab{font-size:13px;padding:9px 9px 8px}}
+.tab span{display:inline-block}
+@media (max-width:1180px){.tabs{gap:4px;padding-left:20px}.tab{font-size:14px;padding:9px 12px 8px}}
+@media (max-width:780px){.tabs{gap:3px;padding-left:0}.tab{flex:1 1 0;min-width:0;white-space:normal;font-size:11.5px;line-height:1.25;padding:7px 3px 6px;text-align:center}}
 /* 英単語の一覧 */
 .eli{display:grid;grid-template-columns:44px 1fr auto;gap:4px 10px;padding:10px 6px;border-bottom:1px solid var(--line);cursor:pointer;align-items:start}
 .eli .no{font-family:var(--display);font-size:13px;color:var(--ink3);padding-top:4px}
 .eli .wd{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:800;font-size:18px}
 .eli .wd small{font-weight:500;font-size:13px;color:var(--ink2);margin-left:6px;font-family:"Lucida Sans Unicode",system-ui,sans-serif}
-.eli .an{font-size:15px;font-weight:700;color:#B3261E;margin-top:2px}
+.eli .an{font-size:15px;font-weight:700;color:var(--ink);margin-top:2px}
 .eli .side{font-size:12px;color:var(--ink2);text-align:right;white-space:nowrap}
 .eli .ex{grid-column:2/4;display:none;font-size:14px;line-height:1.8;color:var(--ink2)}
 .eli.open .ex{display:block}
-.esheet .eli:not(.open) .an{background:var(--sheet);color:var(--sheet);border-radius:3px}
-.esheet.rev .eli:not(.open) .an{background:none;color:#B3261E}
+.pos{display:inline-block;font-size:.72em;font-weight:700;line-height:1.3;color:var(--ink2);border:1.5px solid var(--ink3);border-radius:4px;padding:0 3px;margin-right:4px;vertical-align:.12em;background:#fff}
+.msep{color:var(--ink3);font-weight:400;margin:0 6px}
+.eli .an .mt{color:#B3261E}
+.esheet .eli:not(.open) .an .mt{background:var(--sheet);color:var(--sheet);border-radius:3px}
+.esheet.rev .eli:not(.open) .an .mt{background:none;color:#B3261E}
 .esheet.rev .eli:not(.open) .wd .wt{background:var(--sheet);color:var(--sheet);border-radius:3px}
 /* 聞き流し */
 .lsbox{border:2px solid var(--ink);border-radius:16px;background:#fff;padding:18px;box-shadow:4px 4px 0 var(--en)}
@@ -453,6 +460,9 @@ body[data-mode=en] #fcard,body[data-mode=sys] #fcard{background:#FFFEF3}
 .lsctl button.main{background:var(--en);flex:2}
 .lsrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
 .lsrow input[type=number]{width:96px;font-size:18px;font-weight:700;padding:8px 10px;border:2px solid var(--line);border-radius:10px;font-family:inherit}
+.lsrate input[type=range]{flex:1 1 140px;max-width:420px;accent-color:#C99A00;height:32px}
+.lsrate output{font-family:var(--display);font-size:20px;min-width:72px}
+.lsnote{font-size:12px;color:var(--ink3);margin:-4px 0 8px}
 .lsbar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:12px}.lsbar i{display:block;height:100%;background:var(--en);width:0}
 
 /* ===== 共テ過去問モード ===== */
@@ -565,10 +575,11 @@ body[data-mode=kt]{--c:var(--kt)}
 </header>
 
 <nav class="tabs" id="tabs" aria-label="科目">
-  <button class="tab" data-s="geo">教科書の太字</button>
-  <button class="tab" data-s="kt">共テ過去問</button>
-  <button class="tab" data-s="en">共テ英単語</button>
-  <button class="tab" data-s="sys">シス単</button>
+  <button class="tab" data-s="geo"><span>地理</span><span>教科書</span></button>
+  <button class="tab" data-s="kt"><span>地理</span><span>共通テスト</span><span>対策</span></button>
+  <button class="tab" data-s="en"><span>英単語</span><span>共通テスト</span><span>対策</span></button>
+  <button class="tab" data-s="sys"><span>システム</span><span>英単語</span></button>
+  <button class="tab" data-s="listen"><span>システム</span><span>英単語</span><span>音声</span></button>
 </nav>
 
 <!-- START -->
@@ -784,16 +795,15 @@ body[data-mode=kt]{--c:var(--kt)}
 <!-- シス単：聞き流し -->
 <section class="page plain hidden" id="sListen">
   <div class="lhead">
-    <div><h2>シス単 聞き流し</h2><p>英単語→日本語の意味の順に、番号どおり読み上げます。音声は端末の読み上げ機能を使います。</p></div>
-    <button class="btn ghost" id="lsBack">戻る <kbd>Esc</kbd></button>
+    <div><h2>システム英単語 音声</h2><p>英単語→日本語の意味の順に、番号どおり読み上げます。英語は1回ずつ読みます。音声は端末の読み上げ機能を使います。</p></div>
   </div>
-  <div class="lsrow"><span>番号</span><input type="number" id="lsFrom" min="1" max="1815" inputmode="numeric"> 〜 <input type="number" id="lsTo" min="1" max="1815" inputmode="numeric"> 番</div>
+  <div class="lsrow"><span>番号</span><input type="number" id="lsFrom" min="1" max="2027" inputmode="numeric"> 〜 <input type="number" id="lsTo" min="1" max="2027" inputmode="numeric"> 番</div>
   <div class="lsrow"><span>読み上げ</span>
     <div class="seg" data-ls="mode" style="flex:1 1 360px"><button data-v="ej">英→日</button><button data-v="eje">英→日→例文</button><button data-v="e">英語だけ</button></div></div>
-  <div class="lsrow"><span>英語の回数</span>
-    <div class="seg" data-ls="rep" style="flex:0 1 200px"><button data-v="1">1回</button><button data-v="2">2回</button></div>
-    <span>速さ</span>
-    <div class="seg" data-ls="rate" style="flex:0 1 260px"><button data-v="0.8">ゆっくり</button><button data-v="1">ふつう</button><button data-v="1.2">速め</button></div></div>
+  <div class="lsrow lsrate"><span>速さ</span>
+    <input type="range" id="lsRate" min="0.5" max="3" step="0.25" aria-label="読み上げの速さ">
+    <output id="lsRateV" for="lsRate"></output></div>
+  <div class="lsnote">0.5倍〜3.0倍（0.25刻み）。左へ動かすとゆっくり、右へ動かすと速くなります。</div>
   <div class="lsbox">
     <div class="lsnow" id="lsNow"></div>
     <div class="lsbar"><i id="lsBar"></i></div>
@@ -1031,10 +1041,15 @@ async function decryptBuf(key, buf){
   const u = new Uint8Array(buf);
   return crypto.subtle.decrypt({name: 'AES-GCM', iv: u.slice(0, 12)}, key, u.slice(12));
 }
+/* claude.ai に置いた版は .bin を置けないので、同じ暗号データを base64 の .b64.txt で読む */
+const ENC_TXT = !/(github\.io|localhost|127\.0\.0\.1)$/.test(location.hostname);
+async function fetchEnc(p){
+  const r = await fetch(ENC_TXT ? p.replace(/\.bin$/, '.b64.txt') : p, {cache: 'no-cache'});
+  if (!r.ok) throw new Error(p + ' ' + r.status);
+  return ENC_TXT ? b64d((await r.text()).trim()) : await r.arrayBuffer();
+}
 async function getData(path){
-  const r = await fetch(encPath(path), {cache: 'no-cache'});
-  if (!r.ok) throw new Error(path + ' ' + r.status);
-  const plain = await decryptBuf(CRYPTO_KEY, await r.arrayBuffer());
+  const plain = await decryptBuf(CRYPTO_KEY, await fetchEnc(encPath(path)));
   return JSON.parse(new TextDecoder().decode(plain));
 }
 async function tryKey(raw){
@@ -1047,10 +1062,12 @@ async function deriveRaw(pw){
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw.normalize('NFKC').trim()), 'PBKDF2', false, ['deriveBits']);
   return crypto.subtle.deriveBits({name: 'PBKDF2', salt: b64d(META.salt), iterations: META.iter, hash: 'SHA-256'}, base, 256);
 }
+/* 保存できない環境（claude.ai の中など）でも止まらないようにする */
+const kst = (s, op, ...a) => { try { return window[s][op](...a); } catch(e){ return null; } };
 async function unlock(){
   META = await (await fetch('enc/meta.json', {cache: 'no-cache'})).json();
-  const saved = localStorage.getItem(KEY_STORE) || sessionStorage.getItem(KEY_STORE);
-  if (saved){ try { CRYPTO_KEY = await tryKey(b64d(saved)); return; } catch(e){ localStorage.removeItem(KEY_STORE); sessionStorage.removeItem(KEY_STORE); } }
+  const saved = kst('localStorage', 'getItem', KEY_STORE) || kst('sessionStorage', 'getItem', KEY_STORE);
+  if (saved){ try { CRYPTO_KEY = await tryKey(b64d(saved)); return; } catch(e){ kst('localStorage', 'removeItem', KEY_STORE); kst('sessionStorage', 'removeItem', KEY_STORE); } }
   document.body.classList.add('locked');
   const gate = document.querySelector('#gate'), msg = document.querySelector('#gateMsg');
   gate.classList.remove('hidden');
@@ -1062,7 +1079,7 @@ async function unlock(){
       try {
         const raw = await deriveRaw(document.querySelector('#gatePw').value);
         CRYPTO_KEY = await tryKey(raw);
-        (document.querySelector('#gateKeep').checked ? localStorage : sessionStorage).setItem(KEY_STORE, b64e(raw));
+        kst(document.querySelector('#gateKeep').checked ? 'localStorage' : 'sessionStorage', 'setItem', KEY_STORE, b64e(raw));
         msg.textContent = '';
         gate.classList.add('hidden'); document.body.classList.remove('locked');
         resolve();
@@ -1071,7 +1088,7 @@ async function unlock(){
   });
 }
 document.addEventListener('change', e => { if (e.target && e.target.id === 'gateShow') document.querySelector('#gatePw').type = e.target.checked ? 'text' : 'password'; });
-if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+addEventListener('load', () => { try { if ('serviceWorker' in navigator && !/claude/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch(e){} });
 
 /* ========== 保存 ========== */
 async function main(){
@@ -1157,7 +1174,7 @@ function show(name){
   screen = name;
   document.body.dataset.screen = name;
   for (const [id, n] of [['#sStart','start'],['#sPlay','play'],['#sResult','result'],['#sList','list'],['#sCard','card'],['#sKStart','kstart'],['#sKPlay','kplay'],['#sKResult','kresult'],['#sKList','klist'],['#sEStart','estart'],['#sEList','elist'],['#sListen','listen']]) $(id).classList.toggle('hidden', n !== name);
-  $('#tabs').classList.toggle('hidden', name === 'play' || name === 'result' || name === 'card' || name === 'kplay' || name === 'kresult' || name === 'listen');
+  $('#tabs').classList.toggle('hidden', name === 'play' || name === 'result' || name === 'card' || name === 'kplay' || name === 'kresult');
   $('#toList').classList.toggle('hidden', name === 'play' || name === 'list' || name === 'card' || name === 'kplay' || name === 'klist' || name === 'elist' || name === 'listen');
   window.scrollTo(0, 0);
 }
@@ -1493,6 +1510,7 @@ function finish(){
 }
 function startReview(){ if (g && g.rec && g.rec.length) startGame(g.rec.map(x => byId(x.id)), true); }
 function backToStart(){
+  if (MODE === 'listen'){ if (screen !== 'listen') openListen(); return; }
   if (MODE === 'en' || MODE === 'sys'){ lsStop(); show('estart'); renderEStart(); return; }
   if (MODE === 'kt'){ if (g){ g.running = false; clearTimeout(g.cd); } return kBackStart(); }
   if (g){ g.running = false; clearTimeout(g.cd); }
@@ -1879,7 +1897,7 @@ const TB2KT = {};
 for (const q of KI) for (const id of (q.tb || [])) (TB2KT[id] = TB2KT[id] || []).push(q.id);
 const geoIds = new Set(items().map(x => x.id));
 
-let MODE = store.get('geo-dojo-mode') === 'kt' && KI.length ? 'kt' : ['en', 'sys'].includes(store.get('geo-dojo-mode')) ? store.get('geo-dojo-mode') : 'geo';
+let MODE = store.get('geo-dojo-mode') === 'kt' && KI.length ? 'kt' : ['en', 'sys', 'listen'].includes(store.get('geo-dojo-mode')) ? store.get('geo-dojo-mode') : 'geo';
 let KS0 = {v:1, units:KD.units.map(u => u.id), freq:'1', kind:'all', num:'20', due:false, weak:false, card:true, img:true};
 let KS = Object.assign({}, KS0);
 try { Object.assign(KS, JSON.parse(store.get('geo-kt-settings') || '{}') || {}); } catch(e){}
@@ -1906,13 +1924,14 @@ const tbPart = q => (q.src.split(' / ')[1] || '').trim();
 const kindOk = (q, k) => k === 'all' || (k === 'qa' ? q.ty === 'qa' : q.ty !== 'qa' && q.ty !== 'order');
 
 function setMode(m){
+  if (MODE === 'listen' && m !== 'listen') lsStop();
   MODE = m; store.set('geo-dojo-mode', m);
-  document.body.dataset.mode = m;
+  document.body.dataset.mode = m === 'listen' ? 'sys' : m;
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.s === m));
-  $('#logoSub').textContent = m === 'kt' ? '共テ・センター過去問 一問一答' : m === 'en' ? '共テ・センターの英単語（スワイプで仕分け）' : m === 'sys' ? 'システム英単語 1〜1815番（スワイプで仕分け）' : '地理探究 一問一答（タイピング・単語帳）';
-  if (m === 'kt'){ show('kstart'); renderKStart(); } else if (m === 'en' || m === 'sys'){ VD = DECKS[m]; show('estart'); renderEStart(); } else { show('start'); renderStart(); }
+  $('#logoSub').textContent = m === 'kt' ? '共テ・センター過去問 一問一答' : m === 'en' ? '共テ・センターの英単語（スワイプで仕分け）' : m === 'sys' ? 'システム英単語 1〜2027番（スワイプで仕分け）' : m === 'listen' ? 'システム英単語 1〜2027番の音声（聞き流し）' : '地理探究 一問一答（タイピング・単語帳）';
+  if (m === 'kt'){ show('kstart'); renderKStart(); } else if (m === 'listen'){ VD = DECKS.sys; openListen(); } else if (m === 'en' || m === 'sys'){ VD = DECKS[m]; show('estart'); renderEStart(); } else { show('start'); renderStart(); }
 }
-document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => { if (['start', 'kstart', 'estart', 'list', 'klist', 'elist'].includes(screen)) setMode(t.dataset.s); }));
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => { if (['start', 'kstart', 'estart', 'list', 'klist', 'elist', 'listen'].includes(screen)) setMode(t.dataset.s); }));
 
 /* ----- スタート ----- */
 function kPool(){
@@ -2177,7 +2196,7 @@ const DECKS = {
   en: {key:'en', name:'共テ英単語', items:(EDATA && EDATA.items) || [], units:(EDATA && EDATA.units) || [], band:(EDATA && EDATA.band) || '',
        title:'共テ・センターに出た英単語', text:'過去23回（センター2007〜2020年度、共テ2021〜2026年度）の英語に出た回数で分けています。タップでめくって、左へはらうと「覚えた」、右へはらうと「まだ」。'},
   sys: {key:'sys', name:'シス単', items:(SDATA && SDATA.items) || [], units:(SDATA && SDATA.units) || [],
-        title:'システム英単語 1〜1815番', text:'番号の範囲を選んで、単語帳と同じ操作で覚えます。共テ・センターに出た語には、過去23回で何回出たかも表示します。'}
+        title:'システム英単語 1〜2027番', text:'番号の範囲を選んで、単語帳と同じ操作で覚えます。共テ・センターに出た語には、過去23回で何回出たかも表示します。'}
 };
 let VD = DECKS[MODE === 'sys' ? 'sys' : 'en'];
 const EALL = new Map([...DECKS.en.items, ...DECKS.sys.items].map(w => [w.id, w]));
@@ -2305,6 +2324,10 @@ function say(text){ if (!canSay || !text) return; speechSynthesis.cancel(); spee
 const sayBtn = (t, label) => canSay ? `<button class="say" type="button" data-say="${esc(t)}" aria-label="${esc(label)}">🔊</button>` : '';
 document.addEventListener('click', e => { const b = e.target.closest('[data-say]'); if (b){ e.stopPropagation(); say(b.dataset.say); } }, true);
 /* 日本語の意味を読み上げ用に整える（品詞の記号や「〜」を外す） */
+const fmtMean = m => String(m || '').split('／').map(seg => {
+  const mm = seg.trim().match(/^([名動形副前接助代間熟])\s+(.*)$/);
+  return mm ? `<span class="pos">${mm[1]}</span><span class="mt">${esc(mm[2])}</span>` : `<span class="mt">${esc(seg.trim())}</span>`;
+}).join('<span class="msep">／</span>');
 const jaSpeech = m => String(m || '').replace(/(^|／)\s*[名動形副前接助代間熟]\s+/g, '$1').replace(/[〜～]/g, '').replace(/[（(][^）)]*[）)]/g, '').split('／').map(x => x.trim()).filter(Boolean).join('。');
 
 let eSaid = '';
@@ -2316,11 +2339,11 @@ function eCardFill(w, flipped){
   const word = `<div class="ewrap"><span class="ew${w.w.length > 12 ? ' long' : ''}" lang="en">${esc(w.w)}</span>${sayBtn(w.w, '発音を聞く')}</div>`;
   if (!flipped){
     $('#fBody').innerHTML = rev
-      ? `<div>${badges}<div class="ejp">${esc(w.m)}</div><div class="ehint">英語で言えたら、タップしてめくる</div></div>`
+      ? `<div>${badges}<div class="ejp">${fmtMean(w.m)}</div><div class="ehint">英語で言えたら、タップしてめくる</div></div>`
       : `<div>${badges}${word}<div class="ehint">意味を言えたら、タップしてめくる</div></div>`;
   } else {
     $('#fBody').innerHTML = `<div>${badges}${word}${w.p ? `<div class="epron">${esc(w.p)}</div>` : ''}
-      <div class="emean">${esc(w.m)}</div>
+      <div class="emean">${fmtMean(w.m)}</div>
       ${w.x ? `<div class="eeg"><p lang="en">${esc(w.x)} ${sayBtn(w.x, '例文を聞く')}</p>${w.xj ? `<p>${esc(w.xj)}</p>` : ''}</div>` : ''}
       ${w.e ? `<div class="eex">${esc(w.e)}</div>` : ''}
       ${w.e2 ? `<div class="eex e2"><b>さらに詳しく</b>${esc(w.e2)}</div>` : ''}
@@ -2353,7 +2376,7 @@ function renderEList(){
     const r = ER[w.id];
     return `<div class="eli${EL.open.has(w.id) ? ' open' : ''}" data-id="${esc(w.id)}">
       <span class="no">${w.n || i + 1}</span>
-      <div><div class="wd"><span class="wt">${esc(w.w)}</span><small>${esc(w.p || '')}</small></div><div class="an">${esc(w.m)}</div></div>
+      <div><div class="wd"><span class="wt">${esc(w.w)}</span><small>${esc(w.p || '')}</small></div><div class="an">${fmtMean(w.m)}</div></div>
       <div class="side">${w.n && VD.key === 'en' ? `シス単 ${w.n}<br>` : ''}${w.c ? `23回中${w.c}回<br>` : ''}${r ? (r.last === 0 ? '<b style="color:var(--red)">まだ</b>' : '覚えた') : ''}</div>
       <div class="ex">${sayBtn(w.w, '発音を聞く')}${w.x ? ` <b lang="en">${esc(w.x)}</b>　${esc(w.xj || '')}<br>` : '<br>'}${esc(w.e || '')}${w.e2 ? `<span class="e2"><b>さらに詳しく</b>${esc(w.e2)}</span>` : ''}${w.src ? `<br><small>${esc(w.src)}</small>` : ''}</div></div>`;
   }).join('') || '<p>見つかりませんでした。</p>';
@@ -2368,13 +2391,16 @@ $('#eLBack').addEventListener('click', () => backToStart());
 $('#eLPlay').addEventListener('click', () => { const arr = eListItems(); if (arr.length) startCards(eOrderList(arr), false, true); });
 
 /* ========== シス単の聞き流し ========== */
-const LS = {from: 1, to: 100, mode: 'ej', rep: '1', rate: '1', at: 1};
+const LS = {from: 1, to: 100, mode: 'ej', rate: 1, at: 1};
 try { Object.assign(LS, JSON.parse(store.get('sys-listen') || '{}') || {}); } catch(e){}
+const lsRateFix = r => Math.min(3, Math.max(0.5, Math.round((+r || 1) * 4) / 4));
+LS.rate = lsRateFix(LS.rate); delete LS.rep;
 const saveLS = () => store.set('sys-listen', JSON.stringify(LS));
 let lp = null, wakeLock = null;
 const lsList = () => DECKS.sys.items.filter(w => w.n >= LS.from && w.n <= Math.max(LS.from, LS.to)).sort(byNo);
 function renderListen(){
   $('#lsFrom').value = LS.from; $('#lsTo').value = LS.to;
+  $('#lsRate').value = LS.rate; $('#lsRateV').textContent = LS.rate.toFixed(2) + '倍';
   document.querySelectorAll('[data-ls]').forEach(g => g.querySelectorAll('button').forEach(b => b.classList.toggle('on', String(LS[g.dataset.ls]) === b.dataset.v)));
   lsShow();
 }
@@ -2383,8 +2409,8 @@ function lsShow(){
   const i = lp ? lp.i : Math.max(0, list.findIndex(w => w.n >= LS.at));
   const w = list[i] || list[0];
   $('#lsPlay').textContent = lp && lp.playing ? '❚❚ 一時停止' : '▶ 再生';
-  $('#lsNow').innerHTML = w ? `<div class="lno">${w.n}番 <small style="font-family:var(--jp);font-size:13px">（${i + 1} / ${list.length}語）</small></div><div class="lw" lang="en">${esc(w.w)}</div><div class="lm">${esc(w.m)}</div>${w.p ? `<div class="epron">${esc(w.p)}</div>` : ''}`
-    : '<div class="lm">番号の範囲を確かめてください（1〜1815）</div>';
+  $('#lsNow').innerHTML = w ? `<div class="lno">${w.n}番 <small style="font-family:var(--jp);font-size:13px">（${i + 1} / ${list.length}語）</small></div><div class="lw" lang="en">${esc(w.w)}</div><div class="lm">${fmtMean(w.m)}</div>${w.p ? `<div class="epron">${esc(w.p)}</div>` : ''}`
+    : '<div class="lm">番号の範囲を確かめてください（1〜2027）</div>';
   $('#lsBar').style.width = list.length ? `${(i + 1) / list.length * 100}%` : '0';
 }
 function openListen(){ show('listen'); renderListen(); }
@@ -2393,11 +2419,10 @@ function lsSpeakWord(){
   if (lp.i >= lp.list.length){ lsStop(); return; }
   const w = lp.list[lp.i], tok = ++lp.tok, rate = +LS.rate;
   LS.at = w.n; saveLS(); lsShow();
-  const parts = [];
-  for (let k = 0; k < +LS.rep; k++) parts.push(utter(w.w, 'en', 0.9 * rate));
-  if (LS.mode !== 'e') parts.push(utter(jaSpeech(w.m), 'ja', 1.05 * rate));
-  if (LS.mode === 'eje' && w.x) parts.push(utter(w.x, 'en', 0.9 * rate));
-  const next = () => { if (!lp || tok !== lp.tok || !lp.playing) return; lp.i++; setTimeout(() => { if (lp && tok === lp.tok) lsSpeakWord(); }, 700); };
+  const parts = [utter(w.w, 'en', rate)];
+  if (LS.mode !== 'e') parts.push(utter(jaSpeech(w.m), 'ja', rate));
+  if (LS.mode === 'eje' && w.x) parts.push(utter(w.x, 'en', rate));
+  const next = () => { if (!lp || tok !== lp.tok || !lp.playing) return; lp.i++; setTimeout(() => { if (lp && tok === lp.tok) lsSpeakWord(); }, Math.round(700 / Math.max(1, rate))); };
   parts.forEach((u, j) => { u.onend = j === parts.length - 1 ? next : null; u.onerror = j === parts.length - 1 ? next : null; speechSynthesis.speak(u); });
 }
 async function lsPlay(){
@@ -2423,16 +2448,16 @@ function lsMove(d){
   if (lp){ lp.i = i; lp.tok++; speechSynthesis.cancel(); if (lp.playing) lsSpeakWord(); else { LS.at = list[i].n; saveLS(); lsShow(); } }
   else { LS.at = list[i].n; saveLS(); lsShow(); }
 }
-$('#eListenBtn').addEventListener('click', openListen);
+$('#eListenBtn').addEventListener('click', () => setMode('listen'));
 $('#lsPlay').addEventListener('click', lsPlay);
 $('#lsPrev').addEventListener('click', () => lsMove(-1));
 $('#lsNext').addEventListener('click', () => lsMove(1));
-$('#lsBack').addEventListener('click', () => backToStart());
 ['#lsFrom', '#lsTo'].forEach(id => $(id).addEventListener('change', () => {
-  const a = Math.min(1815, Math.max(1, parseInt($('#lsFrom').value, 10) || 1));
-  const b = Math.min(1815, Math.max(a, parseInt($('#lsTo').value, 10) || a));
+  const a = Math.min(2027, Math.max(1, parseInt($('#lsFrom').value, 10) || 1));
+  const b = Math.min(2027, Math.max(a, parseInt($('#lsTo').value, 10) || a));
   LS.from = a; LS.to = b; LS.at = a; saveLS(); lsStop(); renderListen();
 }));
+$('#lsRate').addEventListener('input', e => { LS.rate = lsRateFix(e.target.value); $('#lsRateV').textContent = LS.rate.toFixed(2) + '倍'; saveLS(); });
 document.querySelectorAll('[data-ls]').forEach(g => g.addEventListener('click', e => {
   const b = e.target.closest('button[data-v]'); if (!b) return;
   LS[g.dataset.ls] = b.dataset.v; saveLS(); renderListen();
