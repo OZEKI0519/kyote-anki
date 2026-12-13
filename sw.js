@@ -1,5 +1,5 @@
 // オフライン対応：まずネットから最新を取り、つながらないときは保存しておいたものを使う
-const CACHE = "kyote-anki-v1";
+const CACHE = "kyote-anki-v2";
 const SHELL = ["./", "index.html", "style.css", "app.js", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png", "data/index.json"];
 
