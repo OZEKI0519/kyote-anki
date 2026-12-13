@@ -1,18 +1,9 @@
-// オフライン対応：まずネットから最新を取り、つながらないときは保存しておいたものを使う
-const CACHE = "kyote-anki-v5";
-const SHELL = ["./", "index.html", "style.css", "app.js", "manifest.webmanifest",
-  "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png", "data/index.json"];
-
+// オフライン対応：ネットから最新を取り、つながらないときは保存しておいたものを使う（データは暗号化されたまま保存）
+const CACHE = "kyote-dojo-v1";
+const SHELL = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png",
+  "enc/meta.json", "enc/geo.bin", "enc/kyote.bin", "enc/en.bin"];
 self.addEventListener("install", e => {
-  e.waitUntil((async () => {
-    const c = await caches.open(CACHE);
-    await c.addAll(SHELL);
-    try {
-      const idx = await (await fetch("data/index.json", {cache: "no-cache"})).json();
-      await c.addAll(idx.files.map(f => "data/" + encodeURIComponent(f)));
-    } catch (e) {}
-    self.skipWaiting();
-  })());
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
   e.waitUntil((async () => {
@@ -21,18 +12,15 @@ self.addEventListener("activate", e => {
   })());
 });
 self.addEventListener("fetch", e => {
-  const req = e.request;
-  if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
+  const req = e.request, url = new URL(req.url);
+  if (req.method !== "GET") return;
+  const same = url.origin === location.origin, font = /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
+  if (!same && !font) return;
   e.respondWith((async () => {
     const c = await caches.open(CACHE);
-    const net = fetch(req).then(r => { if (r.ok) c.put(req, r.clone()); return r; });
-    // 電波が弱いときに待たされないよう、4秒でキャッシュに切り替える
-    const timeout = new Promise(res => setTimeout(res, 4000));
-    try {
-      const r = await Promise.race([net, timeout]);
-      if (r) return r;
-    } catch (err) {}
-    const hit = await c.match(req, {ignoreSearch: true});
-    return hit || net;
+    const net = fetch(req).then(r => { if (r.ok || r.type === "opaque") c.put(req, r.clone()); return r; });
+    const timeout = new Promise(res => setTimeout(res, 4000));   // 電波が弱いときは4秒でキャッシュへ
+    try { const r = await Promise.race([net, timeout]); if (r) return r; } catch (err) {}
+    return (await c.match(req, {ignoreSearch: true})) || net;
   })());
 });

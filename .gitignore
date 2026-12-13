@@ -1,4 +1,5 @@
-# 教科書・過去問のPDFや画像は絶対に入れない
 *.pdf
 *.PDF
 .DS_Store
+private/
+plain/

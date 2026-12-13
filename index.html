@@ -1,86 +1,2164 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>共テ暗記</title>
-<meta name="description" content="大学入学共通テスト向けの一問一答暗記アプリ">
-<meta name="theme-color" content="#e4002b">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>共テ暗記道場</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#1D6F8C">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="共テ暗記">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="stylesheet" href="style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#EEF3F8; --grid:#DAE3EE; --page:#FFFFFF; --ink:#16213A; --ink2:#56637B; --ink3:#8E99AC; --line:#D9E0EA;
+  --red:#DE2A1F; --red-l:#E3705C; --red-b:#C4412C;
+  --red-safe:#FF2D20; --red-l-safe:#FF8A7E;
+  --sheet:#D9000A;
+  --geo:#1D6F8C; --c:var(--geo);
+  --margin:#F5B8B1;
+  --display:"Dela Gothic One","Zen Kaku Gothic New",sans-serif;
+  --jp:"Zen Kaku Gothic New",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--jp);color:var(--ink);background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:22px 22px;min-height:100vh;padding:26px 18px 60px}
+button{font-family:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.hidden{display:none!important}
+.wrap{max-width:980px;margin:0 auto}
+
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:26px}
+.logo{font-family:var(--display);font-size:34px;line-height:1;letter-spacing:.02em;display:flex;align-items:flex-end;gap:12px;cursor:pointer;user-select:none}
+.logo small{font-family:var(--jp);font-size:13px;font-weight:500;color:var(--ink2);letter-spacing:0;padding-bottom:4px}
+.hbtn-top{border:2px solid var(--ink);background:var(--page);border-radius:10px;padding:9px 16px;font-weight:700;font-size:14px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.hbtn-top:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+
+.tabs{display:flex;gap:6px;padding-left:64px;position:relative;z-index:1}
+.tab{border:0;cursor:pointer;font-family:var(--display);font-size:17px;color:#fff;padding:10px 22px 9px;border-radius:10px 10px 0 0;background:var(--geo)}
+.page{position:relative;background:var(--page);border-radius:6px 16px 16px 16px;padding:30px 34px 34px 84px;
+  box-shadow:0 1px 0 var(--line),0 24px 50px -30px rgba(22,33,58,.45);border-top:5px solid var(--c)}
+.page::before{content:"";position:absolute;left:58px;top:0;bottom:0;width:2px;background:var(--margin)}
+.page.plain{padding-left:34px}.page.plain::before{display:none}
+
+/* start */
+.hero{margin-bottom:18px}
+.hero h1{font-family:var(--display);font-weight:400;font-size:26px;line-height:1.3;margin:0 0 4px;letter-spacing:.01em}
+.hero p{margin:0;color:var(--ink2);line-height:1.6;font-size:14px}
+.settings{display:grid;grid-template-columns:1fr 1fr;gap:14px 26px}
+.opt{min-width:0}
+.opt.full{grid-column:1/-1}
+.opt>h3{font-size:13px;font-weight:700;color:var(--ink2);margin:0 0 6px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.opt>h3 small{font-weight:500}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;min-width:0;border:2px solid var(--line);background:#fff;border-radius:10px;padding:7px 10px;font-size:15px;font-weight:700;cursor:pointer;text-align:left;line-height:1.3;touch-action:manipulation}
+.seg button span{display:block;font-size:11.5px;font-weight:500;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg button.on{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c);color:var(--c)}
+.seg button.on span{color:var(--ink2)}
+.range{display:flex;align-items:center;gap:10px;border:2px solid var(--line);border-radius:10px;padding:6px 8px 6px 12px;background:#fff;min-height:50px}
+.range .rtxt{flex:1;min-width:0;font-weight:700;font-size:15px;line-height:1.3}
+.range .rtxt small{display:block;font-size:11.5px;font-weight:500;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.range .rtxt.ng{color:var(--red)}
+.range button{border:2px solid var(--c);color:var(--c);background:#fff;border-radius:8px;padding:7px 12px;font-weight:900;font-size:13px;cursor:pointer;white-space:nowrap;touch-action:manipulation}
+.range button.on{background:var(--c);color:#fff}
+.tdone{display:flex;justify-content:flex-end;margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer}
+.chips button.on{background:var(--c);border-color:var(--c);color:#fff}
+.chips button .pg{font-size:11px;opacity:.75;margin-left:4px}
+.checks{display:flex;flex-direction:column;gap:6px;font-size:14px}
+.checks label{display:flex;gap:9px;align-items:flex-start;cursor:pointer;line-height:1.45}
+.checks input{width:17px;height:17px;accent-color:var(--c);margin-top:2px;flex:none}
+.checks small{color:var(--ink2)}
+.go{position:sticky;bottom:0;z-index:6;margin-top:16px;padding:12px 0 calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:22px;flex-wrap:wrap;background:#fff;border-top:1.5px dashed var(--line)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;border:2px solid var(--ink);border-radius:12px;padding:12px 28px;font-size:17px;font-weight:900;cursor:pointer;background:var(--c);color:#fff;box-shadow:4px 4px 0 var(--ink);transition:transform .05s;touch-action:manipulation}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn kbd,.kbd{font-family:var(--mono);font-size:11px;font-weight:500;border-radius:5px;padding:2px 7px;background:rgba(255,255,255,.22)}
+.btn.ghost{background:#fff;color:var(--ink)}
+.btn.ghost kbd{background:var(--paper)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.count-note{font-size:14px;color:var(--ink2);line-height:1.5}
+.count-note b{font-family:var(--display);font-weight:400;font-size:24px;color:var(--ink);margin-right:2px}
+body[data-screen=start]{padding-bottom:0}
+#sStart{padding-bottom:0}
+
+/* flashcard */
+.cstat{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--ink2);margin-bottom:12px}
+.cstat b{color:var(--ink);font-weight:900}
+.cstat .ng b{color:var(--red)}
+.fcard{position:relative;background:#fff;border:2px solid var(--ink);border-radius:16px;padding:20px 22px 16px;box-shadow:5px 5px 0 var(--c);cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;min-height:240px;display:flex;flex-direction:column}
+.fcard.flip{animation:flip .3s ease-in-out}
+@keyframes flip{0%{transform:perspective(900px) rotateY(0)}50%{transform:perspective(900px) rotateY(90deg)}100%{transform:perspective(900px) rotateY(0)}}
+.fcard .qmeta{margin-bottom:10px}
+#fBody{flex:1}
+.fq{font-size:24px;font-weight:700;line-height:1.75;word-break:break-word}
+.fq.long{font-size:20px;line-height:1.85}
+.fblank{display:inline-block;min-width:4.5em;text-align:center;margin:0 .15em;padding:0 .3em;border-bottom:3px solid var(--red);color:var(--red);font-weight:900;line-height:1.4}
+.fcard .dans{margin-top:0}
+.ftap{margin-top:12px;text-align:center;font-size:12.5px;color:var(--ink3)}
+.fbtns{position:sticky;bottom:0;z-index:6;margin-top:10px;padding:8px 0 calc(6px + env(safe-area-inset-bottom));background:#fff}
+.fbtns.one{grid-template-columns:1fr}
+.fb{border:2px solid var(--ink);border-radius:12px;padding:12px 10px;font-size:18px;font-weight:900;cursor:pointer;box-shadow:3px 3px 0 var(--ink);touch-action:manipulation;line-height:1.3}
+.fb small{display:block;font-size:11.5px;font-weight:500;opacity:.85}
+.fb:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.fb.see{background:var(--ink);color:#fff}
+.fb.ok{background:var(--c);color:#fff}
+.fb.ng{background:#fff;color:var(--red);border-color:var(--red);box-shadow:3px 3px 0 var(--red)}
+.cdone-head h2{font-family:var(--display);font-weight:400;font-size:28px;margin:0}
+.cdone-head p{margin:6px 0 18px;color:var(--ink2);font-size:14px;line-height:1.7}
+body[data-screen=card] header{display:none}
+
+/* range tree */
+.tree{border:2px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;background:#fff}
+.tree .tall{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink2);border-bottom:1.5px dashed var(--line);padding-bottom:9px}
+.tnode{display:flex;flex-direction:column;gap:8px}
+.trow{display:flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;cursor:pointer}
+.trow input{width:17px;height:17px;accent-color:var(--c);margin:0;flex:none}
+.trow .cnt{font-size:12px;font-weight:500;color:var(--ink2)}
+.trow.off{color:var(--ink3);cursor:default}
+.tnode.lv1{margin-left:26px}
+.tleaves{display:flex;flex-wrap:wrap;gap:6px;margin-left:26px}
+.tnode.lv1 .tleaves{margin-left:26px}
+.leaf{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;line-height:1.4}
+.leaf .pg{font-size:11px;opacity:.75;margin-left:4px}
+.leaf.on{background:var(--c);border-color:var(--c);color:#fff}
+.leaf:disabled{cursor:not-allowed;color:var(--ink3);background:var(--paper);border-style:dashed}
+.leaf:disabled .pg{opacity:1}
+
+/* play */
+.bar{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.timer{flex:1;height:6px;border-radius:6px;background:var(--paper);overflow:hidden}
+.timer i{display:block;height:100%;background:var(--c);width:100%}
+.timer.low i{background:var(--red)}
+.sec{font-family:var(--display);font-size:24px;min-width:72px;text-align:right}
+.stats{display:flex;gap:26px;margin-bottom:18px;flex-wrap:wrap}
+.stat small{display:block;font-size:12px;color:var(--ink2)}
+.stat b{font-family:var(--display);font-weight:400;font-size:26px;line-height:1.2}
+.stage{position:relative;min-height:250px;padding:26px 6px 10px;border-top:1.5px dashed var(--line);border-bottom:1.5px dashed var(--line)}
+.qmeta{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink2);margin-bottom:14px;flex-wrap:wrap}
+.tag{display:inline-block;font-size:12px;font-weight:900;padding:2px 9px;border-radius:5px;color:#fff;background:var(--red);white-space:nowrap}
+.tag.B{background:var(--red-b)}
+.tag.L{background:var(--red-l)}
+.qtext{font-size:27px;font-weight:700;line-height:1.75;word-break:break-word}
+.qtext.long{font-size:21px;line-height:1.85}
+.blank{position:relative;display:inline-block;min-width:3.5em;padding:0 .2em;margin:0 .15em;font-weight:900;color:var(--red);border-bottom:3px solid currentColor;line-height:1.4}
+.blank.L{color:var(--red-l)}
+.blank.covered{color:var(--red-safe)} .blank.L.covered{color:var(--red-l-safe)}
+.blank .sh{position:absolute;inset:-3px -7px -4px;background:var(--sheet);mix-blend-mode:multiply;border-radius:4px;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .45s}
+.blank.lift .sh{transform:translate(30%,-110%) rotate(-8deg);opacity:0}
+.alt{margin-top:10px;font-size:13.5px;color:var(--ink2)}
+.alt b{color:var(--ink)}
+.kana{margin-top:16px;font-size:21px;letter-spacing:.04em;color:var(--ink3);word-break:break-all;line-height:1.7}
+.kana .d{color:var(--ink)}
+.kana .h{color:var(--red)}
+.roma{margin-top:6px;font-family:var(--mono);font-size:22px;color:var(--ink3);word-break:break-all;min-height:1.4em;line-height:1.5}
+.roma .d{color:var(--ink2)}
+.roma .h{color:var(--red)}
+.cur{color:var(--ink);border-bottom:3px solid var(--red);font-weight:700}
+.help{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--ink2)}
+.hb{border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:6px 11px;font-size:13px;cursor:pointer}
+.hb:hover{border-color:var(--ink2)}
+.hb kbd{font-family:var(--mono);font-size:11px;background:var(--paper);border-radius:4px;padding:1px 5px;margin-right:5px}
+.hused{font-weight:900;color:var(--red)}
+.stage.miss{animation:shake .2s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.kana.pulse{animation:pulse .3s}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.count{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-size:110px;color:var(--c);background:var(--page)}
+.last{margin-top:12px;font-size:13px;color:var(--ink2);min-height:20px}
+.last b{color:var(--ink)} .last b.ng{color:var(--red)}
+.ime{margin-top:12px;border:2px solid var(--red);color:var(--red);border-radius:10px;padding:10px 14px;font-weight:700;font-size:14px}
+.foot{display:flex;justify-content:space-between;gap:12px;margin-top:16px;font-size:12px;color:var(--ink2)}
+
+/* touch input */
+.tform{margin-top:16px;display:flex;gap:8px}
+.tform input{flex:1;min-width:0;font-size:18px;font-family:var(--jp);padding:12px 14px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.tform input:focus{border-color:var(--c);outline:none}
+.tform button{border:2px solid var(--ink);background:var(--c);color:#fff;font-weight:900;font-size:16px;border-radius:10px;padding:0 18px;cursor:pointer}
+.tform.ng input{border-color:var(--red)}
+.nextbtn{margin-top:16px;width:calc(100% - 4px);border:2px solid var(--ink);background:var(--c);color:#fff;font-weight:900;font-size:17px;border-radius:12px;padding:14px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.mini{margin-top:12px;font-size:13px;color:var(--ink2);display:flex;gap:14px;flex-wrap:wrap}
+.mini b{color:var(--ink);font-weight:900}
+body[data-screen=play] header,body[data-screen=result] header{display:none}
+body[data-input=touch] #sPlay .stats,body[data-input=touch] #sPlay .last,body[data-input=touch] #sPlay #modeLabel{display:none}
+body[data-input=touch] #sPlay .bar{margin-bottom:6px}
+body[data-input=touch] #sPlay .stage{min-height:0;padding-top:10px}
+body[data-input=touch] #sPlay .kana{margin-top:8px}
+body[data-input=touch] #sPlay .roma,body[data-input=touch] #sPlay .alt:empty{display:none}
+body[data-input=touch] #sPlay .tform{margin-top:12px}
+body[data-input=touch] #sPlay .help{margin-top:10px}
+.tform.ng input{background:#FFF1F0}
+html{overflow-x:hidden}body{overflow-x:clip}
+#sPlay.detailing .bar,#sPlay.detailing .stats,#sPlay.detailing .last{display:none}
+#sPlay.detailing .stage{padding-top:6px;border-top:0}
+/* detail card */
+.detail{animation:cardin .2s ease-out}
+@keyframes cardin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.dhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.dstatus{font-weight:900;font-size:14px}
+.dstatus.ok{color:var(--c)} .dstatus.ng{color:var(--red)}
+.dmeta{font-size:13px;color:var(--ink2);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dans{font-family:var(--display);font-weight:400;font-size:38px;line-height:1.3;margin:14px 0 4px;color:var(--red);word-break:break-word}
+.dans.L{color:var(--red-l)} .dans.long{font-family:var(--jp);font-weight:900;font-size:26px;line-height:1.6}
+.dans small{font-family:var(--jp);font-size:16px;font-weight:700;color:var(--ink2);margin-left:10px}
+.dread{font-size:14px;color:var(--ink2)}
+.dread .m{font-family:var(--mono);margin-left:10px}
+.dsent{margin-top:14px;font-size:16px;line-height:1.85;padding:10px 14px;background:var(--paper);border-radius:8px}
+.dsent .a{font-weight:900;color:var(--red)} .dsent .a.L{color:var(--red-l)}
+.dbox{margin-top:12px;font-size:15.5px;line-height:1.8}
+.dbox h4{margin:0 0 2px;font-size:13px;color:var(--ink2)}
+.dbox.book{border-left:4px solid var(--c);padding-left:12px}
+.dwarn{margin-top:12px;border:2px solid var(--red);border-radius:10px;padding:8px 14px;font-size:15px;font-weight:700;color:var(--red);line-height:1.7}
+.dwarn h4{margin:0;font-size:12px}
+.dkanji{margin-top:10px;border:2px dashed var(--ink);border-radius:10px;padding:8px 14px;font-size:15px;font-weight:700;line-height:1.7}
+.dkanji h4{margin:0;font-size:12px;color:var(--ink2)}
+.drel{margin-top:12px;font-size:14px;color:var(--ink2);line-height:1.9}
+.drel h4{margin:0;font-size:13px}
+.drel .a{font-weight:900;color:var(--red)} .drel .a.L{color:var(--red-l)}
+.dnext{margin-top:18px;font-size:14px;color:var(--ink2);display:flex;gap:8px;align-items:center}
+.dnext .kbd{background:var(--paper);color:var(--ink)}
+
+/* result */
+.res{display:grid;grid-template-columns:230px 1fr;gap:34px;align-items:center}
+.stamp{width:190px;height:190px;border-radius:50%;border:6px double var(--red);color:var(--red);display:grid;place-items:center;transform:rotate(-10deg);margin:0 auto;position:relative}
+.stamp b{font-family:var(--display);font-weight:400;font-size:110px;line-height:1}
+.stamp i{position:absolute;bottom:22px;font-style:normal;font-size:12px;font-weight:900;letter-spacing:.1em}
+.stamp.pop{animation:stamp .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes stamp{from{transform:rotate(-10deg) scale(1.6);opacity:0}to{transform:rotate(-10deg) scale(1);opacity:1}}
+.rmsg{text-align:center;margin-top:14px;font-size:14px;color:var(--ink2);line-height:1.7}
+.newbest{display:block;text-align:center;margin-top:8px;font-weight:900;color:var(--c)}
+.rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 20px}
+.rgrid .stat b{font-size:30px}
+.weak{margin-top:18px;font-size:13px;color:var(--ink2)}
+.keys{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.keychip{font-family:var(--mono);border:1.5px solid var(--red);color:var(--red);border-radius:6px;padding:3px 9px;font-size:14px}
+.keychip i{font-style:normal;font-size:11px;margin-left:4px}
+.review{margin-top:26px;border-top:1.5px dashed var(--line);padding-top:18px}
+.review h3{margin:0 0 10px;font-size:16px;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.review h3 small{font-size:13px;color:var(--ink2);font-weight:500}
+.rlist{max-height:320px;overflow:auto;display:flex;flex-direction:column;gap:2px}
+.ritem{display:grid;grid-template-columns:1fr auto;gap:14px;padding:9px 4px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.7}
+.ritem .a{font-weight:900;color:var(--red)} .ritem .a.L{color:var(--red-l)}
+.ritem .why{font-size:12px;color:var(--ink2);white-space:nowrap}
+.rbtns{display:flex;flex-wrap:wrap;gap:14px;margin-top:26px}
+
+/* list */
+.lhead{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+.lhead h2{font-family:var(--display);font-weight:400;font-size:28px;margin:0}
+.lhead p{margin:4px 0 0;font-size:14px;color:var(--ink2)}
+.lctrl{display:grid;grid-template-columns:1fr auto;gap:14px 20px;align-items:center;margin-bottom:16px}
+.search{width:100%;border:2px solid var(--line);border-radius:10px;padding:10px 14px;font-size:15px;font-family:var(--jp);background:#fff}
+.search:focus{border-color:var(--c);outline:none}
+.sheetbtn{border:2px solid var(--sheet);background:#fff;color:var(--sheet);border-radius:10px;padding:9px 14px;font-weight:900;font-size:14px;cursor:pointer;white-space:nowrap}
+.sheetbtn.on{background:var(--sheet);color:#fff}
+.lsub{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:18px}
+.lsub .chips{flex:1}
+.lsum{font-size:13px;color:var(--ink2)}
+.lsec{margin-top:24px}
+.lsec h3{font-size:17px;margin:0 0 6px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.lsec h3 small{font-size:13px;color:var(--ink2);font-weight:500}
+.ltopic{margin:16px 0 4px;font-size:14px;font-weight:900;color:var(--c);border-left:4px solid var(--c);padding-left:8px}
+.li{display:grid;grid-template-columns:38px 1fr auto;gap:12px;padding:11px 6px;border-bottom:1px solid var(--line);cursor:pointer;align-items:start}
+.li:hover{background:#F8FAFD}
+.li .no{font-family:var(--display);font-size:15px;color:var(--ink3);padding-top:2px}
+.li .qt{font-size:15.5px;line-height:1.8}
+.li .ans{position:relative;font-weight:900;color:var(--red);padding:0 2px}
+.li .ans.L{color:var(--red-l)}
+.li .ans .sh{display:none}
+.covered-list .li:not(.open) .ans,.covered-list .li:not(.open) .ans.L{color:var(--sheet);background:var(--sheet);border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.li .side{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:12px;color:var(--ink2);white-space:nowrap}
+.li .weakmark{color:var(--red);font-weight:900}
+.li .ex{grid-column:2/4;font-size:14px;line-height:1.85;color:var(--ink2);display:none}
+.li.open .ex{display:block}
+.li .ex > div{margin-top:4px}
+.li .ex b{color:var(--ink)}
+.li .ex .w{color:var(--red);font-weight:700}
+.lempty{padding:30px 0;color:var(--ink2);font-size:15px}
+.lbottom{display:flex;gap:14px;flex-wrap:wrap;margin-top:24px}
+
+
+/* 解説画面：上の余白を詰め、補足情報は下に小さく */
+body[data-screen=play],body[data-screen=card]{padding-top:8px;padding-bottom:8px}
+#sPlay,#sCard{padding-top:14px;padding-bottom:10px}
+#sPlay.detailing .stage{border-bottom:0;min-height:0}
+#sPlay.detailing{padding-top:10px}
+.dtop{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.dtop .dans{margin:0}
+.dtop .dread{margin:0}
+.smeta{margin-top:10px;font-size:12px;color:var(--ink3);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;line-height:1.5}
+.smeta .tag{font-size:10.5px;padding:1px 6px}
+.sline{font-size:12px;color:var(--ink2);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;line-height:1.5}
+.sline b{color:var(--ink);font-weight:900}
+.sline .ok{color:var(--c);font-weight:900} .sline .ng{color:var(--red);font-weight:900}
+.sline .q{margin-left:auto;border:1.5px solid var(--line);background:#fff;border-radius:7px;padding:2px 9px;font-size:12px;cursor:pointer;color:var(--ink2)}
+.dbar{position:sticky;bottom:0;z-index:6;background:#fff;padding:10px 0 calc(8px + env(safe-area-inset-bottom));margin-top:8px}
+.dbar .nextbtn{margin-top:0;padding:11px}
+.dbar .sline{margin-top:6px}
+.fbtns .sline{grid-column:1/-1}
+#sPlay.detailing .foot,#sCard .foot{display:none}
+.fcard{padding:14px 20px 10px;min-height:0}
+.ftap{margin-top:4px}
+@media (min-width:781px){
+  .dans{font-size:30px;line-height:1.25}
+  .dans.long{font-size:22px}
+  .dans small{font-size:14px}
+  .dsent{margin-top:10px;padding:8px 14px;line-height:1.75}
+  .dbox{margin-top:10px;line-height:1.72}
+  .dwarn,.dkanji{margin-top:10px;padding:6px 14px}
+  .drel{margin-top:10px;line-height:1.75}
+}
+
+/* 単語帳：タップでめくる・スワイプで仕分け */
+#sCard .fcard{touch-action:pan-y;min-height:calc(100vh - 96px);min-height:calc(100dvh - 96px);will-change:transform}
+#sCard .fcard.front #fBody{display:flex;align-items:center}
+#sCard .fcard.peek{border-style:dashed;box-shadow:5px 5px 0 var(--ink3)}
+#sCard .fcard.enter{animation:cin .18s ease-out}
+@keyframes cin{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+.fswipe{position:absolute;top:14px;left:50%;transform:translateX(-50%) rotate(-6deg);font-family:var(--display);font-size:30px;padding:2px 18px;border:3px solid currentColor;border-radius:10px;background:rgba(255,255,255,.9);opacity:0;pointer-events:none;z-index:3;white-space:nowrap}
+.fswipe.ok{color:var(--c)} .fswipe.ng{color:var(--red)}
+.sline .q:disabled{opacity:.35;cursor:default}
+.sline .q.prev{margin-left:0}
+.sline .pk{color:var(--ink);font-weight:900}
+@media (max-width:780px){
+  body{padding:16px 10px 40px}
+  .logo{font-size:26px}.logo small{display:none}
+  .tabs{padding-left:14px}
+  .page{padding:16px 14px 20px 20px}
+  .page::before{left:9px}
+  header{margin-bottom:14px}.logo{font-size:20px}
+  #sPlay .sec{font-size:18px;min-width:52px}
+  .hero{margin-bottom:12px}
+  .hero h1{font-size:20px}
+  .hero p{font-size:13px}
+  .settings{grid-template-columns:1fr;gap:12px}
+  .go{gap:12px;padding-top:10px}
+  .go .btn{flex:1;padding:12px 18px}
+  .go .btn kbd{display:none}
+  .count-note b{font-size:20px}
+  .fq{font-size:20px}.fq.long{font-size:17px}
+  .fcard{padding:16px 16px 12px;min-height:220px}
+  .fb{font-size:17px}
+  .seg button{padding:6px 8px;font-size:14px}
+  .seg button span{white-space:normal;font-size:11px;line-height:1.35}
+  .qtext{font-size:21px}.qtext.long{font-size:17px}
+  .kana{font-size:17px}.roma{font-size:17px}
+  .dans{font-size:30px;margin-top:8px}.dans.long{font-size:22px}
+  .dsent{font-size:15px;margin-top:10px;padding:8px 12px}
+  .dbox{font-size:14.5px;line-height:1.75}
+  .dwarn,.dkanji{font-size:14px;padding:6px 12px}
+  .drel{font-size:13px}
+  .stats{gap:16px;margin-bottom:12px}.stat b{font-size:20px}
+  .stage{padding-top:16px}
+  .res{grid-template-columns:1fr}
+  .rgrid{grid-template-columns:repeat(2,1fr)}
+  .lctrl{grid-template-columns:1fr}
+  .li{grid-template-columns:30px 1fr}
+  .li .side{grid-column:2;flex-direction:row;gap:10px}
+  .li .ex{grid-column:2}
+  .tnode.lv1,.tleaves,.tnode.lv1 .tleaves{margin-left:14px}
+}
+@media (min-width:781px) and (max-width:899px){.settings{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== パスワード画面 ===== */
+.gate{position:fixed;inset:0;z-index:50;background:var(--paper);display:flex;align-items:center;justify-content:center;padding:20px}
+.gate form{background:#fff;border:2px solid var(--ink);border-radius:16px;box-shadow:5px 5px 0 var(--geo);padding:26px 24px;max-width:420px;width:100%}
+.gate p{color:var(--ink2);font-size:14px;line-height:1.6}
+.gate input[type=password]{width:100%;font-size:18px;padding:12px;border:2px solid var(--line);border-radius:10px;margin:6px 0 10px}
+.gkeep{display:flex;gap:8px;align-items:center;font-size:14px;margin-bottom:6px}
+.gmsg{color:var(--red)!important;font-weight:700;min-height:1.4em}
+body.locked .wrap{display:none}
+
+/* ===== 英単語モード ===== */
+:root{--en:#B4531A}
+body[data-mode=en]{--c:var(--en)}
+.tab[data-s=en]{background:var(--en)}
+.ew{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:44px;font-weight:800;line-height:1.15;letter-spacing:.01em;word-break:break-word}
+.ew.long{font-size:34px}
+.ewrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.epron{font-family:"Lucida Sans Unicode","Arial Unicode MS",system-ui,sans-serif;color:var(--ink2);font-size:17px}
+.ejp{font-size:24px;font-weight:700;line-height:1.6;word-break:break-word}
+.emean{font-size:21px;font-weight:700;line-height:1.6;margin:10px 0 6px;word-break:break-word}
+.say{border:2px solid var(--ink);background:#fff;border-radius:10px;min-width:44px;min-height:44px;font-size:19px;cursor:pointer;box-shadow:2px 2px 0 var(--ink);vertical-align:middle}
+.eeg{background:var(--paper);border-radius:10px;padding:10px 12px;margin:10px 0}
+.eeg p{margin:2px 0;font-size:15px;line-height:1.6}.eeg p[lang=en]{font-weight:700;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.eex{font-size:14.5px;line-height:1.7;color:var(--ink)}
+.esrc{font-size:12.5px;color:var(--ink2);margin-top:6px}
+.ehint{color:var(--ink3);font-size:13px;margin-top:14px}
+.kunits button.on .n{opacity:1}
+.eeg .say{min-width:34px;min-height:34px;font-size:15px;box-shadow:1px 1px 0 var(--ink);margin-left:4px}
+.tab{white-space:nowrap}
+@media (max-width:780px){.tabs{gap:4px}.tab{font-size:14px;padding:9px 12px 8px}}
+
+/* ===== 共テ過去問モード ===== */
+:root{--kt:#2C4A86}
+body[data-mode=kt]{--c:var(--kt)}
+.tab{opacity:.55;background:var(--geo)}
+.tab[data-s=kt]{background:var(--kt)}
+.tab.on{opacity:1}
+.tab small{font-family:var(--jp);font-size:11px;font-weight:700;margin-left:6px;opacity:.85}
+.kunits{display:flex;flex-wrap:wrap;gap:6px}
+.kunits button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13.5px;cursor:pointer;line-height:1.3}
+.kunits button .n{font-size:11px;opacity:.75;margin-left:4px}
+.kunits button.on{background:var(--c);border-color:var(--c);color:#fff}
+.kunits button:disabled{color:var(--ink3);background:var(--paper);border-style:dashed;cursor:not-allowed}
+.kstep{display:flex;gap:6px;margin-bottom:14px}
+.kstep span{flex:1;font-size:12px;font-weight:700;color:var(--ink3);border-bottom:4px solid var(--line);padding-bottom:4px;text-align:center}
+.kstep span.on{color:var(--c);border-color:var(--c)}
+.kstep span.done{color:var(--ink2);border-color:var(--ink3)}
+.kq{font-size:22px;font-weight:700;line-height:1.75;word-break:break-word;margin:4px 0 16px;white-space:pre-wrap}
+.kq.long{font-size:18px}
+.ktype{background:var(--ink)!important}
+.kfreq{color:var(--red);font-weight:900;letter-spacing:.05em}
+.kchoices{display:flex;flex-direction:column;gap:9px}
+.kch{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;text-align:left;border:2px solid var(--line);background:#fff;border-radius:12px;padding:11px 14px;font-size:16px;line-height:1.6;cursor:pointer;touch-action:manipulation}
+.kch b{font-family:var(--display);font-weight:400;font-size:17px;color:var(--c)}
+.kch:hover{border-color:var(--ink2)}
+.kch.right{border-color:var(--c);background:#EEF3FB;box-shadow:inset 0 0 0 1px var(--c)}
+.kch.wrong{border-color:var(--red);background:#FDEDEB}
+.kch:disabled{cursor:default}
+.kch.dim{opacity:.55}
+.kchoices.two{display:grid;grid-template-columns:1fr 1fr}
+.kchoices.two .kch{grid-template-columns:1fr;text-align:center;font-size:20px;font-weight:900;padding:16px 10px}
+.kchoices.two .kch b{display:none}
+.kself{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.kreveal{margin-top:6px}
+.kres{font-family:var(--display);font-weight:400;font-size:30px;line-height:1.2;margin:4px 0 6px}
+.kres.ok{color:var(--c)} .kres.ng{color:var(--red)}
+.kans{font-size:19px;font-weight:900;line-height:1.6;color:var(--red);margin:2px 0 4px}
+.kans small{display:block;font-size:12px;color:var(--ink2);font-weight:700}
+.kyour{font-size:13px;color:var(--ink2)}
+.kbook{margin-top:12px;border:2px solid var(--geo);border-radius:12px;padding:8px 14px;font-size:14.5px;line-height:1.8}
+.kbook h4{margin:0 0 2px;font-size:12.5px;color:var(--geo)}
+.kbook .a{font-weight:900;color:var(--red)}
+.kbook .pgs{font-size:12.5px;color:var(--ink2)}
+.kcard{border:2px solid var(--ink);border-radius:14px;padding:4px 16px 12px;box-shadow:4px 4px 0 var(--ink);background:#fff}
+.kcard .kh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;border-bottom:1.5px dashed var(--line);padding:10px 0 8px}
+.kcard .kh .yr{font-family:var(--display);font-size:15px;color:#fff;background:var(--c);border-radius:6px;padding:2px 9px}
+.kcard .kh h3{margin:0;font-size:19px;line-height:1.4}
+.kcard .ksec{margin-top:10px;font-size:15.5px;line-height:1.8}
+.kcard .ksec h4{margin:0 0 1px;font-size:12.5px;color:var(--ink2);display:flex;gap:6px;align-items:center}
+.kcard .ksec h4 i{font-style:normal;font-family:var(--display);font-size:11px;color:#fff;background:var(--ink2);border-radius:4px;padding:1px 6px}
+.kcard .ksec.how{border-left:4px solid var(--c);padding-left:12px}
+.kcard .ksec.ans{background:var(--paper);border-radius:8px;padding:8px 12px}
+.kcard .ksec.ans b{color:var(--red)}
+.dkt{margin-top:12px;border:2px solid var(--kt);border-radius:10px;padding:8px 14px;font-size:14px;line-height:1.75}
+.dkt h4{margin:0 0 2px;font-size:12.5px;color:var(--kt)}
+.dkt .yr{font-weight:900;color:var(--kt);margin-right:6px}
+.kli{padding:11px 6px;border-bottom:1px solid var(--line);cursor:pointer}
+.kli:hover{background:#F8FAFD}
+.kli .top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--ink2);margin-bottom:3px}
+.kli .qt{font-size:15px;line-height:1.75}
+.kli .an{font-weight:900;color:var(--red);font-size:14.5px}
+.kli .ex{display:none;font-size:14px;line-height:1.85;color:var(--ink2);margin-top:4px}
+.kli.open .ex{display:block}
+.kli .ex b{color:var(--ink)}
+.ksheet .kli .an{background:var(--sheet);color:var(--sheet);border-radius:3px}
+.kduebox{font-size:12.5px;color:var(--ink2);margin-top:4px}
+@media (max-width:780px){
+  .kq{font-size:18px}.kq.long{font-size:16px}
+  .kch{font-size:15px;padding:10px 12px;grid-template-columns:26px 1fr}
+  .kres{font-size:24px}
+  .kans{font-size:17px}
+  .kcard{padding:2px 12px 10px}
+  .kcard .kh h3{font-size:17px}
+  .kcard .ksec{font-size:14.5px;line-height:1.75}
+}
+
+.kimg{margin:0 0 16px;border:1.5px solid var(--line,#d6dbe4);border-radius:12px;background:#fff;overflow:hidden}
+.kimg summary{cursor:pointer;padding:10px 14px;font-weight:700;font-size:14px;color:var(--ink2,#334);list-style:none}
+.kimg summary::-webkit-details-marker{display:none}
+.kimg summary::before{content:'▸ ';}
+.kimg[open] summary::before{content:'▾ ';}
+.kimg summary small{font-weight:500;color:var(--ink3,#778);margin-left:6px}
+.kimgbox{max-height:58vh;overflow:auto;-webkit-overflow-scrolling:touch;border-top:1px solid var(--line,#e3e6ec);padding:8px;background:#fafbfc}
+.kimgbox img{display:block;width:100%;max-width:820px;height:auto;margin:0 auto;cursor:zoom-in}
+.kimgbox img.lead{opacity:.92;border-bottom:2px dashed #c9d0db;padding-bottom:8px;margin-bottom:8px}
+.kimgnote{font-size:12px;color:var(--ink3,#778);padding:6px 14px 10px}
+.kzoom{position:fixed;inset:0;z-index:1000;background:#fff;overflow:auto;-webkit-overflow-scrolling:touch}
+.kzoom.hidden{display:none}
+.kzoom .zbody{padding:56px 8px 40px}
+.kzoom .zbody img{display:block;width:100%;max-width:1100px;height:auto;margin:0 auto 14px}
+.kzoom .zclose{position:fixed;top:10px;right:10px;z-index:2;font:inherit;font-weight:700;font-size:16px;padding:10px 16px;border-radius:10px;border:2px solid #1d2b44;background:#fff;color:#1d2b44}
+</style>
 </head>
-<body>
-<header><h1>共テ暗記</h1><span class="due" id="dueLine">読み込み中…</span></header>
-<nav role="tablist">
-<button role="tab" data-t="study" aria-selected="true">学習</button>
-<button role="tab" data-t="stats" aria-selected="false">成績</button>
-<button role="tab" data-t="data" aria-selected="false">設定</button>
+<body data-subj="geo">
+<div class="gate hidden" id="gate"><form id="gateForm" autocomplete="on">
+  <div class="logo">共テ暗記道場</div>
+  <p>身近な人だけで使う学習アプリです。パスワードを入れてください。</p>
+  <input type="text" name="username" value="kyote-anki" autocomplete="username" hidden>
+  <input id="gatePw" type="password" autocomplete="current-password" placeholder="パスワード" required>
+  <label class="gkeep"><input type="checkbox" id="gateKeep" checked> この端末では次から入力しない</label>
+  <button class="btn" type="submit">開く</button>
+  <p class="gmsg" id="gateMsg"></p>
+</form></div>
+<div class="wrap">
+<header>
+  <div class="logo" id="logo" title="最初の画面へ">打鍵道場<small id="logoSub">地理探究 一問一答（タイピング・単語帳）</small></div>
+  <button class="hbtn-top" id="toList">問題一覧</button>
+</header>
+
+<nav class="tabs" id="tabs" aria-label="科目">
+  <button class="tab" data-s="geo">教科書の太字</button>
+  <button class="tab" data-s="kt">共テ過去問</button>
+  <button class="tab" data-s="en">英単語</button>
 </nav>
-<main>
-<section id="study">
-<div id="setup">
-<div class="row3">
-<div><label for="fSub">科目</label><select id="fSub"></select></div>
-<div><label for="fArea">分野</label><select id="fArea"></select></div>
-<div><label for="fUnit">単元</label><select id="fUnit"></select></div>
-</div>
-<label>答え方</label>
-<div class="seg" id="modeSeg"><button data-m="self" aria-pressed="true">一問一答（自己採点）</button><button data-m="mc" aria-pressed="false">4択</button></div>
-<div id="dirBox" hidden><label style="margin-top:12px">英単語の向き</label>
-<div class="seg" id="dirSeg"><button data-d="fwd" aria-pressed="true">英語→日本語</button><button data-d="rev" aria-pressed="false">日本語→英語</button></div></div>
-<div id="kkBox" hidden><label class="chk" style="margin-top:8px"><input type="checkbox" id="fKk"> 「この知識で解ける過去問」を最初から開く</label></div>
-<label class="chk" style="margin-top:8px"><input type="checkbox" id="fWrong"> 間違えた問題だけ</label>
-<label class="chk"><input type="checkbox" id="fAll"> 復習日を待たずに全部出す</label>
-<div class="row" style="margin-top:4px">
-<div><label for="fN">1回の問題数</label><select id="fN"><option>10</option><option selected>20</option><option>50</option><option value="9999">全部</option></select></div>
-<div><label>対象</label><div id="poolInfo" style="font-size:15px;padding-top:10px"></div></div>
-</div>
-<button class="btn" id="startBtn">始める</button>
-<p class="note" id="loadNote"></p>
-</div>
-<div id="play" hidden>
-<div class="top"><span id="prog"></span><button id="quitBtn">やめる</button></div>
-<div class="bar"><i id="progBar" style="width:0"></i></div>
-<div class="card" id="card"></div>
-</div>
+
+<!-- START -->
+<section class="page" id="sStart">
+  <div class="hero">
+    <h1 id="heroTitle"></h1>
+    <p id="heroText"></p>
+  </div>
+
+  <div class="settings">
+    <div class="opt"><h3>出題形式</h3>
+      <div class="seg" data-group="style">
+        <button data-v="show">覚える<span>答えを見ながら打つ</span></button>
+        <button data-v="hide">赤シート<span>答えを隠して打つ</span></button>
+        <button data-v="card">単語帳<span>タップでめくる</span></button>
+      </div></div>
+    <div class="opt" id="timeBox"><h3>時間</h3>
+      <div class="seg" data-group="time">
+        <button data-v="60">60秒</button>
+        <button data-v="120">120秒</button>
+        <button data-v="all">全問<span>時間無制限</span></button>
+      </div></div>
+    <div class="opt"><h3>範囲</h3>
+      <div class="range"><div class="rtxt" id="rangeTxt"></div><button type="button" id="rangeBtn">変更 ▸</button></div></div>
+    <div class="opt"><h3>重要度</h3>
+      <div class="seg" data-group="imp">
+        <button data-v="D">最重要だけ<span id="impDsub"></span></button>
+        <button data-v="DB">太字すべて<span id="impDBsub"></span></button>
+        <button data-v="all">すべて<span id="impAllsub"></span></button>
+      </div></div>
+    <div class="opt full hidden" id="treeBox"><h3>範囲を選ぶ <small>編・章のチェックでまとめて、節のボタンで1つずつ選べます</small></h3>
+      <div class="tree" id="tree"></div>
+      <div class="tdone"><button type="button" class="hb" id="treeClose">閉じる ▴</button></div></div>
+    <div class="opt" id="inputBox"><h3>入力のしかた</h3>
+      <div class="seg" data-group="input">
+        <button data-v="key">キーボード<span>ローマ字で打つ</span></button>
+        <button data-v="touch">入力欄<span>スマホ・タブレット</span></button>
+      </div></div>
+    <div class="opt"><h3>オプション</h3>
+      <div class="checks">
+        <label><input type="checkbox" id="optWeak"><span>苦手な問題だけ出す <small id="weakNote"></small></span></label>
+        <label id="detailLabel"><input type="checkbox" id="optDetail"><span>打ち終わったら解説カードを出す</span></label>
+        <label id="bookLabel"><input type="checkbox" id="optBook"><span>教科書の順に出す <small>オフのときはシャッフル</small></span></label>
+      </div></div>
+  </div>
+  <div class="go">
+    <button class="btn" id="btnStart">スタート <kbd>Space</kbd></button>
+    <div class="count-note" id="countNote"></div>
+  </div>
 </section>
-<section id="stats" hidden></section>
-<section id="data" hidden>
-<h2>ホーム画面に追加</h2>
-<p class="note">iPhone・iPad：Safariで共有ボタン（□に↑）→「ホーム画面に追加」。Android：Chromeのメニュー（︙）→「ホーム画面に追加」。一度開けば、電波がなくても使えます。</p>
-<h2>問題データ</h2>
-<p id="dataInfo"></p>
-<details>
-<summary>自分で問題を追加する（JSON）</summary>
-<p class="note">プロジェクトのJSON形式（配列）を貼り付けるか、ファイルを選びます。同じ id は上書きされます。追加した問題はこの端末の中だけに入ります。</p>
-<label for="jsonIn">JSONを貼り付け</label>
-<textarea id="jsonIn" rows="6" placeholder='[{"id":"geo-9001","subject":"地理","unit":"地形","question":"…","answer":"…","explanation":"…","source":"…","frequency":3,"difficulty":2}]'></textarea>
-<button class="btn" id="importBtn">追加する</button>
-<label for="fileIn" style="margin-top:14px">またはファイルを選ぶ（.json、複数可）</label>
-<input type="file" id="fileIn" accept=".json,application/json" multiple style="min-height:44px">
-<p class="msg" id="impMsg"></p>
-<button class="btn sub" id="clearImp">追加した問題を消す</button>
-</details>
-<h2>学習記録</h2>
-<p class="note">学習記録はこの端末のブラウザの中だけに保存されます。機種変更や別の端末に移すときは、コピーして貼り付けてください。</p>
-<button class="btn sub" id="copyBtn">学習記録をコピー（バックアップ）</button>
-<details>
-<summary>バックアップから戻す</summary>
-<label for="restoreIn">コピーした学習記録を貼り付け</label>
-<textarea id="restoreIn" rows="4"></textarea>
-<button class="btn sub" id="restoreBtn">戻す</button>
-</details>
-<button class="btn sub" id="resetBtn">学習記録をリセット</button>
-<p class="msg" id="dataMsg"></p>
-<p class="note" id="verInfo"></p>
+
+<!-- PLAY -->
+<section class="page hidden" id="sPlay">
+  <div class="bar"><div class="timer" id="timer"><i id="timerBar"></i></div><div class="sec" id="sec">0</div></div>
+  <div class="stats">
+    <div class="stat"><small>ノーミス正解</small><b id="st1">0</b></div>
+    <div class="stat"><small>ミス</small><b id="st2">0</b></div>
+    <div class="stat"><small>打鍵／分</small><b id="st3">0</b></div>
+    <div class="stat"><small>完了</small><b id="st4">0</b></div>
+  </div>
+  <div class="stage" id="stage">
+    <div id="qwrap">
+      <div class="qmeta" id="qmeta"></div>
+      <div class="qtext" id="qtext"></div>
+      <div class="alt" id="alt"></div>
+      <div class="kana" id="kana"></div>
+      <div class="roma" id="roma"></div>
+      <form class="tform hidden" id="tform" autocomplete="off"><input id="tin" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="ひらがなで答えを入力"></form>
+      <div class="help" id="help"></div>
+    </div>
+    <div class="detail hidden" id="detail"></div>
+    <div class="count hidden" id="count">3</div>
+  </div>
+  <div class="last" id="last"></div>
+  <div class="ime hidden" id="ime">日本語入力（IME）がオンになっています。半角英数に切り替えてください。</div>
+  <div class="mini hidden" id="mini"></div>
+  <div class="foot"><button class="hb" id="quit" type="button">中断する（Esc）</button><span id="modeLabel"></span></div>
 </section>
-</main>
-<script src="app.js"></script>
+
+<!-- RESULT -->
+<section class="page hidden" id="sResult">
+  <div class="res">
+    <div>
+      <div class="stamp" id="stamp"><b id="rLetter">A</b><i id="rSubj"></i></div>
+      <div class="rmsg" id="rMsg"></div>
+      <span class="newbest hidden" id="rBest">自己ベスト更新</span>
+    </div>
+    <div>
+      <div class="rgrid">
+        <div class="stat"><small>ノーミス正解率</small><b id="r1">0%</b></div>
+        <div class="stat"><small>完了</small><b id="r2">0</b></div>
+        <div class="stat"><small>ノーミス正解</small><b id="r3">0</b></div>
+        <div class="stat"><small>打鍵／分</small><b id="r4">0</b></div>
+        <div class="stat"><small>キー正確率</small><b id="r5">0%</b></div>
+        <div class="stat"><small>ヒント／答えを見た</small><b id="r6">0</b></div>
+      </div>
+      <div class="weak">打ちまちがえたキー<div class="keys" id="rWeak"></div></div>
+    </div>
+  </div>
+  <div class="review" id="review"><h3>復習リスト <small id="reviewNote"></small></h3><div class="rlist" id="rlist"></div></div>
+  <div class="rbtns">
+    <button class="btn" id="btnRetry">もう一度 <kbd>Space</kbd></button>
+    <button class="btn ghost" id="btnReview">まちがえた問題だけ <kbd>R</kbd></button>
+    <button class="btn ghost" id="btnBack">設定に戻る <kbd>Esc</kbd></button>
+  </div>
+</section>
+
+<!-- CARD -->
+<section class="page hidden" id="sCard">
+  <div id="cPlay">
+    <div class="fcard" id="fcard" role="button" tabindex="0" aria-label="カードをめくる">
+      <div class="fswipe" id="fSwipe"></div>
+      <div id="fBody"></div>
+      <div class="smeta" id="fMeta"></div>
+    </div>
+    <div class="fbtns" id="fBtns"></div>
+    <div class="foot"><button class="hb" id="cQuit" type="button">中断する</button><span id="cKeys"></span></div>
+  </div>
+  <div id="cDone" class="hidden">
+    <div class="cdone-head"><h2>単語帳 おわり</h2><p id="cDoneMsg"></p></div>
+    <div class="rgrid">
+      <div class="stat"><small>めくった枚数</small><b id="c1">0</b></div>
+      <div class="stat"><small>1回で覚えていた</small><b id="c2">0</b></div>
+      <div class="stat"><small>「まだ」を押した</small><b id="c3">0</b></div>
+    </div>
+    <div class="review"><h3>「まだ」だった札 <small id="cListNote"></small></h3><div class="rlist" id="cList"></div></div>
+    <div class="rbtns">
+      <button class="btn" id="cRetry">もう一度 <kbd>Space</kbd></button>
+      <button class="btn ghost" id="cReview">「まだ」だった札だけ <kbd>R</kbd></button>
+      <button class="btn ghost" id="cBack">設定に戻る <kbd>Esc</kbd></button>
+    </div>
+  </div>
+</section>
+
+<!-- LIST -->
+<section class="page plain hidden" id="sList">
+  <div class="lhead">
+    <div><h2 id="lTitle">問題一覧</h2><p id="lDesc"></p></div>
+    <button class="btn ghost" id="lBack">戻る <kbd>Esc</kbd></button>
+  </div>
+  <div class="lctrl">
+    <input class="search" id="lSearch" type="search" placeholder="ことばで探す（例：扇状地、プレート、p.16）">
+    <button class="sheetbtn" id="lSheet">赤シートをかける</button>
+  </div>
+  <div class="lsub">
+    <div class="chips" id="lSecs"></div>
+  </div>
+  <div class="lsub">
+    <div class="seg" id="lImp" style="flex:0 1 520px">
+      <button data-v="all">すべて</button><button data-v="D">最重要だけ</button><button data-v="DB">太字すべて</button><button data-v="weak">苦手だけ</button>
+    </div>
+    <div class="lsum" id="lSum"></div>
+  </div>
+  <div id="lBody"></div>
+  <div class="lbottom">
+    <button class="btn" id="lPlay">表示中の問題で練習する</button>
+  </div>
+</section>
+
+<!-- 英単語：スタート -->
+<section class="page hidden" id="sEStart">
+  <div class="hero">
+    <h1>共テ・センターに出た英単語</h1>
+    <p>単語帳と同じように、タップでめくって、左へはらうと「覚えた」、右へはらうと「まだ」。「まだ」の単語は少しあとにもう一度出て、翌日にも復習します。覚えた単語は3日後・7日後・14日後…に出ます。</p>
+  </div>
+  <div class="settings">
+    <div class="opt full"><h3>範囲 <small>押すたびに入れる・外すを切り替え</small></h3>
+      <div class="kunits" id="eUnits"></div></div>
+    <div class="opt"><h3>向き</h3>
+      <div class="seg" data-egroup="dir">
+        <button data-v="fwd">英語→日本語<span>単語を見て意味</span></button>
+        <button data-v="rev">日本語→英語<span>意味を見て単語</span></button>
+      </div></div>
+    <div class="opt"><h3>枚数</h3>
+      <div class="seg" data-egroup="num">
+        <button data-v="20">20枚</button>
+        <button data-v="50">50枚</button>
+        <button data-v="all">全部<span>条件に合う全部</span></button>
+      </div></div>
+    <div class="opt full"><h3>オプション</h3>
+      <div class="checks">
+        <label><input type="checkbox" id="eDue"><span>復習の日が来た単語だけ <small id="eDueNote"></small></span></label>
+        <label><input type="checkbox" id="eWeak"><span>「まだ」にした単語だけ <small id="eWeakNote"></small></span></label>
+        <label><input type="checkbox" id="eSay"><span>英語が出たら発音を読み上げる</span></label>
+      </div></div>
+  </div>
+  <div class="go">
+    <button class="btn" id="eStartBtn">スタート <kbd>Space</kbd></button>
+    <div class="count-note" id="eCount"></div>
+  </div>
+</section>
+
+<!-- 共テ過去問：スタート -->
+<section class="page hidden" id="sKStart">
+  <div class="hero">
+    <h1>共テ・センター20年分の「解くための知識」</h1>
+    <p>過去問を解くのに必要だった知識を、正誤・4択・一問一答で確かめます。答えのあとに、その知識で解ける過去問の要点と解き方が出ます。</p>
+  </div>
+  <div class="settings">
+    <div class="opt full"><h3>分野 <small>押すたびに入れる・外すを切り替え</small></h3>
+      <div class="kunits" id="kUnits"></div></div>
+    <div class="opt"><h3>出題頻度</h3>
+      <div class="seg" data-kgroup="freq">
+        <button data-v="3">頻出だけ<span id="kF3"></span></button>
+        <button data-v="2">時々以上<span id="kF2"></span></button>
+        <button data-v="1">すべて<span id="kF1"></span></button>
+      </div></div>
+    <div class="opt"><h3>問題の形</h3>
+      <div class="seg" data-kgroup="kind">
+        <button data-v="all">まぜる<span>正誤・4択・記述</span></button>
+        <button data-v="sel">選ぶ形だけ<span>正誤・4択・組合せ</span></button>
+        <button data-v="qa">一問一答だけ<span>答えを思い出す</span></button>
+      </div></div>
+    <div class="opt"><h3>問題数</h3>
+      <div class="seg" data-kgroup="num">
+        <button data-v="10">10問</button>
+        <button data-v="20">20問</button>
+        <button data-v="all">全問<span>条件に合う全部</span></button>
+      </div></div>
+    <div class="opt"><h3>オプション</h3>
+      <div class="checks">
+        <label><input type="checkbox" id="kDue"><span>復習の日が来た問題だけ <small id="kDueNote"></small></span></label>
+        <label><input type="checkbox" id="kWeak"><span>間違えた問題だけ <small id="kWeakNote"></small></span></label>
+        <label><input type="checkbox" id="kCard"><span>答えのあとに過去問カードを出す</span></label>
+        <label><input type="checkbox" id="kImg"><span>問題といっしょに元の過去問の画像を出す</span></label>
+      </div>
+      <div class="kduebox">間違えた問題は翌日、正解した問題は3日後・7日後・14日後…にもう一度出ます。</div></div>
+  </div>
+  <div class="go">
+    <button class="btn" id="kStartBtn">スタート <kbd>Space</kbd></button>
+    <div class="count-note" id="kCount"></div>
+  </div>
+</section>
+
+<!-- 共テ過去問：出題 -->
+<section class="page hidden" id="sKPlay">
+  <div class="kstep" id="kStep"><span>① 問題</span><span>② 答えと解説</span><span>③ この知識で解ける過去問</span></div>
+  <div id="kBody"></div>
+  <div class="dbar" id="kBar"></div>
+</section>
+
+<!-- 共テ過去問：結果 -->
+<section class="page hidden" id="sKResult">
+  <div class="res">
+    <div>
+      <div class="stamp" id="kStamp"><b id="kLetter">A</b><i>共テ過去問</i></div>
+      <div class="rmsg" id="kMsg"></div>
+    </div>
+    <div>
+      <div class="stats rgrid">
+        <div class="stat"><small>正答率</small><b id="kr1">0%</b></div>
+        <div class="stat"><small>正解</small><b id="kr2">0</b></div>
+        <div class="stat"><small>解いた数</small><b id="kr3">0</b></div>
+      </div>
+    </div>
+  </div>
+  <div class="review"><h3>間違えた問題 <small id="kRevNote"></small></h3><div class="rlist" id="kRev"></div></div>
+  <div class="go">
+    <button class="btn" id="kRetry">もう一度 <kbd>Space</kbd></button>
+    <button class="btn ghost" id="kRetryNg">間違えた問題だけ <kbd>R</kbd></button>
+    <button class="btn ghost" id="kBack">設定に戻る <kbd>Esc</kbd></button>
+  </div>
+</section>
+
+<!-- 共テ過去問：一覧 -->
+<section class="page plain hidden" id="sKList">
+  <div class="lhead">
+    <div><h2>共テ過去問の一問一答 一覧</h2><p id="kLDesc"></p></div>
+    <button class="btn ghost" id="kLBack">戻る <kbd>Esc</kbd></button>
+  </div>
+  <div class="lctrl">
+    <input class="search" id="kLSearch" type="search" placeholder="ことばで探す（例：扇状地、2019、p.20）">
+    <button class="sheetbtn" id="kLSheet">赤シートをかける</button>
+  </div>
+  <div class="kunits" id="kLUnits" style="margin:10px 0"></div>
+  <div id="kLBody"></div>
+</section>
+
+<div class="kzoom hidden" id="kZoom"><button class="zclose" type="button" data-zoomclose>× 閉じる</button><div class="zbody"></div></div>
+
+</div>
+
+<script>
+
+/* ========== ローマ字入力エンジン ========== */
+const B = {
+ 'あ':['a'],'い':['i','yi'],'う':['u','wu','whu'],'え':['e'],'お':['o'],
+ 'か':['ka','ca'],'き':['ki'],'く':['ku','cu','qu'],'け':['ke'],'こ':['ko','co'],
+ 'さ':['sa'],'し':['shi','si','ci'],'す':['su'],'せ':['se','ce'],'そ':['so'],
+ 'た':['ta'],'ち':['chi','ti'],'つ':['tsu','tu'],'て':['te'],'と':['to'],
+ 'な':['na'],'に':['ni'],'ぬ':['nu'],'ね':['ne'],'の':['no'],
+ 'は':['ha'],'ひ':['hi'],'ふ':['fu','hu'],'へ':['he'],'ほ':['ho'],
+ 'ま':['ma'],'み':['mi'],'む':['mu'],'め':['me'],'も':['mo'],
+ 'や':['ya'],'ゆ':['yu'],'よ':['yo'],
+ 'ら':['ra'],'り':['ri'],'る':['ru'],'れ':['re'],'ろ':['ro'],
+ 'わ':['wa'],'を':['wo'],'ん':['nn','xn'],
+ 'が':['ga'],'ぎ':['gi'],'ぐ':['gu'],'げ':['ge'],'ご':['go'],
+ 'ざ':['za'],'じ':['ji','zi'],'ず':['zu'],'ぜ':['ze'],'ぞ':['zo'],
+ 'だ':['da'],'ぢ':['di'],'づ':['du'],'で':['de'],'ど':['do'],
+ 'ば':['ba'],'び':['bi'],'ぶ':['bu'],'べ':['be'],'ぼ':['bo'],
+ 'ぱ':['pa'],'ぴ':['pi'],'ぷ':['pu'],'ぺ':['pe'],'ぽ':['po'],'ゔ':['vu'],
+ 'ぁ':['xa','la'],'ぃ':['xi','li'],'ぅ':['xu','lu'],'ぇ':['xe','le'],'ぉ':['xo','lo'],
+ 'ゃ':['xya','lya'],'ゅ':['xyu','lyu'],'ょ':['xyo','lyo'],'ゎ':['xwa','lwa'],
+ 'っ':['xtu','ltu','xtsu','ltsu'],
+ 'ー':['-'],'、':[','],'。':['.'],'？':['?'],'！':['!'],'・':['/'],' ':[' '],'　':[' ']
+};
+const SMALL = 'ゃゅょぁぃぅぇぉゎ';
+const C = {};
+(function(){
+  const y = {'き':'ky','ぎ':'gy','に':'ny','ひ':'hy','び':'by','ぴ':'py','み':'my','り':'ry','ぢ':'dy'};
+  const v = {'ゃ':'a','ゅ':'u','ょ':'o','ぃ':'i','ぇ':'e'};
+  for (const k in y) for (const s in v) C[k+s] = [y[k]+v[s]];
+  const add = (k, m) => { for (const s in m) C[k+s] = m[s]; };
+  add('し',{'ゃ':['sha','sya'],'ゅ':['shu','syu'],'ょ':['sho','syo'],'ぇ':['she','sye'],'ぃ':['syi']});
+  add('ち',{'ゃ':['cha','tya','cya'],'ゅ':['chu','tyu','cyu'],'ょ':['cho','tyo','cyo'],'ぇ':['che','tye','cye'],'ぃ':['tyi','cyi']});
+  add('じ',{'ゃ':['ja','zya','jya'],'ゅ':['ju','zyu','jyu'],'ょ':['jo','zyo','jyo'],'ぇ':['je','zye','jye'],'ぃ':['zyi','jyi']});
+  add('ふ',{'ぁ':['fa'],'ぃ':['fi'],'ぇ':['fe'],'ぉ':['fo'],'ゃ':['fya'],'ゅ':['fyu'],'ょ':['fyo']});
+  add('て',{'ぃ':['thi'],'ゅ':['thu']}); add('で',{'ぃ':['dhi'],'ゅ':['dhu']});
+  add('う',{'ぃ':['wi'],'ぇ':['we'],'ぉ':['who']});
+  add('ゔ',{'ぁ':['va'],'ぃ':['vi'],'ぇ':['ve'],'ぉ':['vo']});
+  add('つ',{'ぁ':['tsa'],'ぃ':['tsi'],'ぇ':['tse'],'ぉ':['tso']});
+  add('と',{'ぅ':['twu']}); add('ど',{'ぅ':['dwu']});
+  add('く',{'ぁ':['kwa','qa'],'ぃ':['qi'],'ぇ':['qe'],'ぉ':['qo']}); add('ぐ',{'ぁ':['gwa']});
+})();
+const uniq = a => [...new Set(a)];
+const toHira = s => s.replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60)).toLowerCase();
+const cands = ch => B[ch] || [ch];
+
+function parseOne(s, i){
+  const c = s[i], n = s[i+1];
+  if (c === 'っ' && n && !'っんあいうえおー、。？！ '.includes(n)){
+    const nx = parseOne(s, i+1), cs = [];
+    for (const x of nx.cands){
+      if (/^[bcdfghjkmpqrstvwz]/.test(x)) cs.push(x[0] + x);
+      if (x.startsWith('ch')) cs.push('t' + x);
+    }
+    for (const t of B['っ']) for (const x of nx.cands) cs.push(t + x);
+    return {text:'っ'+nx.text, cands:uniq(cs), len:1+nx.len};
+  }
+  if (n && SMALL.includes(n) && C[c+n]){
+    const cs = [...C[c+n]];
+    for (const a of cands(c)) for (const b of cands(n)) cs.push(a+b);
+    return {text:c+n, cands:uniq(cs), len:2};
+  }
+  if (c === 'ん') return {text:c, cands:['nn','xn'], len:1, isN:true};
+  return {text:c, cands:cands(c), len:1};
+}
+function parse(s){ const u=[]; let i=0; while(i<s.length){ const p=parseOne(s,i); u.push(p); i+=p.len; } return u; }
+
+class Typer {
+  constructor(units){ this.u=units; this.i=0; this.buf=''; this.typed=[]; }
+  first(idx){
+    const u = this.u[idx];
+    if (u.isN){
+      if (!this.u[idx+1]) return 'nn';
+      return /^[aiueoyn]/.test(this.first(idx+1)) ? 'nn' : 'n';
+    }
+    return u.cands[0];
+  }
+  curCand(){
+    const u = this.u[this.i]; let c = this.first(this.i);
+    if (!c.startsWith(this.buf)) c = u.cands.find(x => x.startsWith(this.buf)) || c;
+    return c;
+  }
+  key(k){
+    if (this.i >= this.u.length) return 'done';
+    const u = this.u[this.i];
+    if (u.isN && this.buf === 'n' && !'aiueoyn'.includes(k)){
+      const nx = this.u[this.i+1];
+      if (nx && nx.cands.some(c => c.startsWith(k))){
+        this.typed.push('n'); this.i++; this.buf=''; return this.key(k);
+      }
+    }
+    const nb = this.buf + k;
+    const m = u.cands.filter(c => c.startsWith(nb));
+    if (!m.length) return 'miss';
+    this.buf = nb;
+    if (m.includes(nb)){ this.typed.push(nb); this.i++; this.buf=''; if (this.i >= this.u.length) return 'done'; }
+    return 'ok';
+  }
+  doneTextLen(){ let n=0; for (let j=0;j<this.i;j++) n+=this.u[j].len; return n; }
+  guide(){
+    const done = this.typed.join('') + this.buf;
+    if (this.i >= this.u.length) return {done, cur:'', rest:''};
+    let rest = this.curCand().slice(this.buf.length);
+    for (let j=this.i+1;j<this.u.length;j++) rest += this.first(j);
+    return {done, cur:rest[0]||'', rest:rest.slice(1)};
+  }
+  nextKey(){ return this.guide().cur; }
+}
+/* 別解に対応：答えの候補ごとにTyperを並べ、打ったキーに合う候補だけを残す */
+class Multi {
+  constructor(readings){ this.ts = readings.map(r => new Typer(parse(r))); this.alive = this.ts.map((_, i) => i); this.cur = 0; }
+  get t(){ return this.ts[this.cur]; }
+  key(k){
+    const snaps = this.alive.map(i => { const t = this.ts[i]; return [i, t.i, t.buf, t.typed.length]; });
+    const res = {};
+    for (const i of this.alive) res[i] = this.ts[i].key(k);
+    const ok = this.alive.filter(i => res[i] !== 'miss');
+    if (!ok.length){
+      for (const [i, ii, buf, tl] of snaps){ const t = this.ts[i]; t.i = ii; t.buf = buf; t.typed.length = tl; }
+      return 'miss';
+    }
+    this.alive = ok;
+    const done = ok.find(i => res[i] === 'done');
+    if (done !== undefined){ this.cur = done; return 'done'; }
+    if (!ok.includes(this.cur)) this.cur = ok[0];
+    return 'ok';
+  }
+}
+
+/* ========== パスワードと暗号化データ ========== */
+/* 問題データと画像は AES-GCM で暗号化して置いてある。パスワードから PBKDF2 で鍵を作って復号する。 */
+const KEY_STORE = 'kyote-dojo-key';
+let CRYPTO_KEY = null, META = null;
+const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const b64e = u => btoa(String.fromCharCode(...new Uint8Array(u)));
+const encPath = p => 'enc/' + p.replace(/^data\//, '').replace(/\//g, '_').replace(/\.json$/, '') + '.bin';
+async function decryptBuf(key, buf){
+  const u = new Uint8Array(buf);
+  return crypto.subtle.decrypt({name: 'AES-GCM', iv: u.slice(0, 12)}, key, u.slice(12));
+}
+async function getData(path){
+  const r = await fetch(encPath(path), {cache: 'no-cache'});
+  if (!r.ok) throw new Error(path + ' ' + r.status);
+  const plain = await decryptBuf(CRYPTO_KEY, await r.arrayBuffer());
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+async function tryKey(raw){
+  const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+  const t = new TextDecoder().decode(await decryptBuf(key, b64d(META.check)));
+  if (t !== 'kyote-anki-ok') throw new Error('bad');
+  return key;
+}
+async function deriveRaw(pw){
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw.normalize('NFKC').trim()), 'PBKDF2', false, ['deriveBits']);
+  return crypto.subtle.deriveBits({name: 'PBKDF2', salt: b64d(META.salt), iterations: META.iter, hash: 'SHA-256'}, base, 256);
+}
+async function unlock(){
+  META = await (await fetch('enc/meta.json', {cache: 'no-cache'})).json();
+  const saved = localStorage.getItem(KEY_STORE) || sessionStorage.getItem(KEY_STORE);
+  if (saved){ try { CRYPTO_KEY = await tryKey(b64d(saved)); return; } catch(e){ localStorage.removeItem(KEY_STORE); sessionStorage.removeItem(KEY_STORE); } }
+  document.body.classList.add('locked');
+  const gate = document.querySelector('#gate'), msg = document.querySelector('#gateMsg');
+  gate.classList.remove('hidden');
+  setTimeout(() => document.querySelector('#gatePw').focus(), 50);
+  await new Promise(resolve => {
+    document.querySelector('#gateForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      msg.textContent = '確認中…';
+      try {
+        const raw = await deriveRaw(document.querySelector('#gatePw').value);
+        CRYPTO_KEY = await tryKey(raw);
+        (document.querySelector('#gateKeep').checked ? localStorage : sessionStorage).setItem(KEY_STORE, b64e(raw));
+        msg.textContent = '';
+        gate.classList.add('hidden'); document.body.classList.remove('locked');
+        resolve();
+      } catch(err){ msg.textContent = 'パスワードがちがいます'; }
+    });
+  });
+}
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+
+/* ========== 保存 ========== */
+async function main(){
+const DATA = await getData('data/geo.json');
+let KDATA = null; try { KDATA = await getData('data/kyote.json'); } catch(e){ console.error(e); }
+let EDATA = null; try { EDATA = await getData('data/en.json'); } catch(e){ console.error(e); }
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+};
+const SUB = 'geo';
+const D0 = DATA[SUB];
+const items = () => D0.items;
+const IMP = {D:'最重要', B:'本文外の太字', L:'重要'};
+
+/* 範囲の木：葉（節・地域）に問題があるか */
+const LEAVES = [];   // {id, name, pg, path}
+(function walk(nodes, path){
+  for (const n of nodes){
+    if (n.ch) walk(n.ch, [...path, n]);
+    else LEAVES.push(Object.assign({path}, n));
+  }
+})(D0.tree, []);
+const countIn = id => items().filter(it => it.s === id).length;
+const readyLeaves = () => LEAVES.filter(l => countIn(l.id) > 0).map(l => l.id);
+const leafOf = id => LEAVES.find(l => l.id === id);
+const leafLabel = id => { const l = leafOf(id); return l ? l.path.map(p => p.short || p.name).concat(l.name).join(' ') : id; };
+const leafIdsUnder = node => node.ch ? node.ch.flatMap(leafIdsUnder) : [node.id];
+
+const TOUCH = window.matchMedia && matchMedia('(hover: none) and (pointer: coarse)').matches;
+let S = {v:2, style:'hide', time:'all', imp:'all', weak:false, detail:true, book:false, input: TOUCH ? 'touch' : 'key', secs:readyLeaves()};
+try {
+  const o = JSON.parse(store.get('geo-dojo-settings') || '{}') || {};
+  if (o.v !== 2){ delete o.style; delete o.secs; o.v = 2; }   // 初期値を赤シート・全範囲にそろえ直す（1回だけ）
+  Object.assign(S, o);
+} catch(e){}
+S.secs = (S.secs || []).filter(id => readyLeaves().includes(id));
+if (!S.secs.length) S.secs = readyLeaves();
+let STATS = {};
+try { STATS = JSON.parse(store.get('geo-dojo-stats') || '{}') || {}; } catch(e){}
+const saveS = () => store.set('geo-dojo-settings', JSON.stringify(S));
+const saveStats = () => store.set('geo-dojo-stats', JSON.stringify(STATS));
+const isWeak = it => { const r = STATS[it.id]; return !!r && r[2] === 0; };
+
+let screen = 'start', g = null, prevScreen = 'start';
+
+/* ========== 表示用のヘルパー ========== */
+const dispAnswers = it => uniq(it.a);
+function ansText(it){ const a = dispAnswers(it); return a[0] + (a.length > 1 ? `（${a.slice(1).join('・')}）` : ''); }
+function pageText(it){ return `教科書 p.${it.p}`; }
+function filledHTML(it, cls, withSheet){
+  const sh = withSheet ? '<span class="sh"></span>' : '';
+  const [pre, post] = it.q.split('＿＿');
+  return `${esc(pre)}<span class="${cls} ${it.i}">${esc(ansText(it))}${sh}</span>${esc(post || '')}`;
+}
+function topicName(t){ return D0.topics[t] || ''; }
+function impCounts(ids){
+  const c = {D:0, B:0, L:0};
+  for (const it of items()) if (!ids || ids.includes(it.s)) c[it.i]++;
+  return c;
+}
+
+/* ========== 画面の切り替え ========== */
+function show(name){
+  if (name !== 'list') prevScreen = (name === 'play' || name === 'card') ? 'start' : name;
+  screen = name;
+  document.body.dataset.screen = name;
+  for (const [id, n] of [['#sStart','start'],['#sPlay','play'],['#sResult','result'],['#sList','list'],['#sCard','card'],['#sKStart','kstart'],['#sKPlay','kplay'],['#sKResult','kresult'],['#sKList','klist'],['#sEStart','estart']]) $(id).classList.toggle('hidden', n !== name);
+  $('#tabs').classList.toggle('hidden', name === 'play' || name === 'result' || name === 'card' || name === 'kplay' || name === 'kresult');
+  $('#toList').classList.toggle('hidden', name === 'play' || name === 'list' || name === 'card' || name === 'kplay' || name === 'klist' || name === 'estart');
+  window.scrollTo(0, 0);
+}
+$('#logo').addEventListener('click', () => backToStart());
+$('#toList').addEventListener('click', () => MODE === 'kt' ? openKList() : openList());
+
+/* ========== スタート画面 ========== */
+function pool(){
+  return items().filter(it => S.secs.includes(it.s) && impOk(it, S.imp) && (!S.weak || isWeak(it)));
+}
+function impOk(it, imp){ return imp === 'all' || (imp === 'D' ? it.i === 'D' : (it.i === 'D' || it.i === 'B')); }
+function bestKey(){ return `geo-dojo-best-${S.style}-${S.imp}-${S.time}-${S.weak?1:0}-${[...S.secs].sort().join(',')}`; }
+
+function renderTree(){
+  const sel = new Set(S.secs), ready = new Set(readyLeaves());
+  const cnt = ids => ids.reduce((n, id) => n + (ready.has(id) ? countIn(id) : 0), 0);
+  const boxState = ids => {
+    const r = ids.filter(id => ready.has(id));
+    const on = r.filter(id => sel.has(id)).length;
+    return {disabled: !r.length, checked: r.length > 0 && on === r.length, mixed: on > 0 && on < r.length};
+  };
+  const leafBtn = l => {
+    const n = countIn(l.id);
+    return n
+      ? `<button class="leaf${sel.has(l.id) ? ' on' : ''}" data-leaf="${esc(l.id)}">${esc(l.name)}<span class="pg">${esc(l.pg || '')} ${n}問</span></button>`
+      : `<button class="leaf" disabled title="準備中">${esc(l.name)}<span class="pg">準備中</span></button>`;
+  };
+  const row = (n, lv) => {
+    const ids = leafIdsUnder(n), st = boxState(ids), c = cnt(ids);
+    return `<label class="trow${st.disabled ? ' off' : ''}"><input type="checkbox" data-node="${esc(n.id)}" ${st.checked ? 'checked' : ''} ${st.disabled ? 'disabled' : ''} data-mixed="${st.mixed ? 1 : 0}">${esc(n.name)}<span class="cnt">${c ? c + '問' : '準備中'}</span></label>`;
+  };
+  const all = readyLeaves(), allOn = all.every(id => sel.has(id));
+  let html = `<div class="tall"><label class="trow"><input type="checkbox" data-node="__all" ${allOn ? 'checked' : ''} data-mixed="${!allOn && S.secs.length ? 1 : 0}">すべて</label><span>選択中 ${S.secs.length}節・${cnt(S.secs)}問</span></div>`;
+  for (const ed of D0.tree){
+    html += `<div class="tnode lv0">${row(ed, 0)}`;
+    const leavesHere = ed.ch.filter(c => !c.ch);
+    for (const ch of ed.ch.filter(c => c.ch)){
+      html += `<div class="tnode lv1">${row(ch, 1)}<div class="tleaves">${ch.ch.map(leafBtn).join('')}</div></div>`;
+    }
+    if (leavesHere.length) html += `<div class="tleaves">${leavesHere.map(leafBtn).join('')}</div>`;
+    html += `</div>`;
+  }
+  const tr = $('#tree'); tr.innerHTML = html;
+  tr.querySelectorAll('input[data-mixed="1"]').forEach(i => i.indeterminate = true);
+}
+function findNode(id, nodes = D0.tree){
+  for (const n of nodes){ if (n.id === id) return n; if (n.ch){ const f = findNode(id, n.ch); if (f) return f; } }
+  return null;
+}
+$('#tree').addEventListener('click', e => {
+  const b = e.target.closest('.leaf[data-leaf]');
+  if (!b) return;
+  const id = b.dataset.leaf;
+  S.secs = S.secs.includes(id) ? S.secs.filter(x => x !== id) : [...S.secs, id];
+  saveS(); renderStart();
+});
+$('#tree').addEventListener('change', e => {
+  const i = e.target.closest('input[data-node]'); if (!i) return;
+  const ready = readyLeaves();
+  const ids = i.dataset.node === '__all' ? ready : leafIdsUnder(findNode(i.dataset.node)).filter(id => ready.includes(id));
+  const allOn = ids.every(id => S.secs.includes(id));
+  S.secs = allOn ? S.secs.filter(id => !ids.includes(id)) : uniq([...S.secs, ...ids]);
+  saveS(); renderStart();
+});
+
+let treeOpen = false;
+const leafShort = id => { const l = leafOf(id); return l ? l.name.replace(/^\d+\s*/, '') : id; };
+function rangeSummary(){
+  const ready = readyLeaves(), sel = S.secs.filter(id => ready.includes(id));
+  const c = sel.reduce((n, id) => n + countIn(id), 0);
+  if (!sel.length) return {html:'範囲が選ばれていません<small>「変更」から選んでください</small>', ng:true};
+  if (sel.length === ready.length) return {html:`全範囲<small>${sel.length}節・${c}問</small>`};
+  const names = sel.slice(0, 2).map(leafShort).join('・') + (sel.length > 2 ? ` ほか${sel.length - 2}節` : '');
+  return {html:`${esc(names)}<small>${sel.length}節・${c}問</small>`};
+}
+function renderStart(){
+  $('#heroTitle').textContent = '地理探究の太字を、指で覚える。';
+  $('#heroText').textContent = '空欄の言葉をタイプするか、単語帳でめくって覚えます。解説は教科書の内容だけで書いています。';
+  const selC = impCounts(S.secs);
+  $('#impDsub').textContent = `本文の太字 ${selC.D}問`;
+  $('#impDBsub').textContent = `コラム等も ${selC.D + selC.B}問`;
+  $('#impAllsub').textContent = `図・欄外も ${selC.D + selC.B + selC.L}問`;
+  document.querySelectorAll('.seg[data-group]').forEach(seg => {
+    seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === String(S[seg.dataset.group])));
+  });
+  const card = S.style === 'card';
+  $('#timeBox').classList.toggle('hidden', card);
+  $('#inputBox').classList.toggle('hidden', card);
+  $('#detailLabel').classList.toggle('hidden', card);
+  $('#bookLabel').classList.toggle('hidden', !card);
+  const rs = rangeSummary(), rt = $('#rangeTxt');
+  rt.innerHTML = rs.html; rt.classList.toggle('ng', !!rs.ng);
+  $('#rangeBtn').textContent = treeOpen ? '閉じる ▴' : '変更 ▸';
+  $('#rangeBtn').classList.toggle('on', treeOpen);
+  $('#treeBox').classList.toggle('hidden', !treeOpen);
+  if (treeOpen) renderTree();
+  const weakCount = items().filter(isWeak).length;
+  $('#optWeak').checked = S.weak; $('#optDetail').checked = S.detail; $('#optBook').checked = !!S.book;
+  $('#weakNote').textContent = weakCount ? `（いま${weakCount}問）` : '（まだありません）';
+  const n = pool().length;
+  const best = card ? null : store.get(bestKey());
+  $('#countNote').innerHTML = n ? (card ? `<b>${n}</b>枚の単語帳` : `<b>${n}</b>問を出題${best ? `<br>この設定のベスト：ノーミス ${best}問` : ''}`) : '条件に合う問題がありません。範囲や重要度を変えてください。';
+  $('#btnStart').disabled = !n;
+  $('#btnStart').innerHTML = (card ? '単語帳をはじめる' : 'スタート') + ' <kbd>Space</kbd>';
+}
+document.querySelectorAll('.seg[data-group]').forEach(seg => seg.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  S[seg.dataset.group] = b.dataset.v; saveS(); renderStart();
+}));
+$('#optWeak').addEventListener('change', e => { S.weak = e.target.checked; saveS(); renderStart(); });
+$('#optDetail').addEventListener('change', e => { S.detail = e.target.checked; saveS(); });
+$('#optBook').addEventListener('change', e => { S.book = e.target.checked; saveS(); });
+$('#rangeBtn').addEventListener('click', () => { treeOpen = !treeOpen; renderStart(); if (treeOpen) $('#treeBox').scrollIntoView({block:'nearest', behavior:'smooth'}); });
+$('#treeClose').addEventListener('click', () => { treeOpen = false; renderStart(); window.scrollTo(0, 0); });
+function startSelected(){ if (S.style === 'card') startCards(); else startGame(); }
+
+function highlight(){}
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const fmtTime = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+/* ========== 出題 ========== */
+function startGame(list, isReview){
+  if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+  if (g && g.cd) clearTimeout(g.cd);
+  const src = list || pool();
+  if (!src.length) return;
+  const limit = (list || S.time === 'all') ? null : +S.time;
+  g = {list:shuffle(src), wi:0, limit, isReview:!!isReview, running:false,
+       correct:0, miss:0, words:0, missMap:{}, perfect:0, hints:0, gives:0, rec:[]};
+  show('play');
+  $('#tform').classList.toggle('hidden', S.input !== 'touch');
+  document.body.dataset.input = S.input;
+  $('#modeLabel').textContent = `地理探究　${S.style === 'show' ? '覚える' : '赤シート'}　${isReview ? '復習' : list ? '一覧から' : S.imp === 'D' ? '最重要だけ' : S.imp === 'DB' ? '太字すべて' : 'すべて'}　${g.list.length}問`;
+  $('#ime').classList.add('hidden'); $('#last').innerHTML = '';
+  $('#detail').classList.add('hidden'); $('#qwrap').classList.remove('hidden');
+  ['#qmeta','#qtext','#alt','#kana','#roma','#help'].forEach(s => $(s).innerHTML = '');
+  $('#timerBar').style.width = limit ? '100%' : '0%'; $('#timer').classList.remove('low');
+  $('#sec').textContent = limit ? limit : '0:00';
+  updateStats(); highlight(null);
+  const cnt = $('#count'); cnt.classList.remove('hidden');
+  let n = 3; cnt.textContent = n;
+  const step = () => { n--; if (n > 0){ cnt.textContent = n; g.cd = setTimeout(step, 600); } else { cnt.classList.add('hidden'); begin(); } };
+  g.cd = setTimeout(step, 600);
+}
+function begin(){ g.running = true; g.t0 = performance.now(); nextItem(); requestAnimationFrame(tick); }
+function nextItem(){
+  if (g.wi >= g.list.length){
+    if (g.limit === null){ finish(); return; }
+    g.list = shuffle(g.list); g.wi = 0;
+  }
+  const it = g.list[g.wi];
+  g.item = Object.assign({}, it, {kh: it.k.map(toHira)});
+  g.multi = new Multi(g.item.kh);
+  g.typer = g.multi.t;
+  g.reveal = S.style === 'show'; g.liftAnim = false;
+  g.hintUpTo = 0; g.itemMiss = 0; g.itemHint = false; g.itemGive = false; g.showNote = false;
+  g.tProg = 0; g.wasWrong = false;
+  if (S.input === 'touch'){ const ti = $('#tin'); ti.value = ''; $('#tform').classList.remove('ng'); try { ti.focus({preventScroll:true}); } catch(e){} }
+  render();
+}
+function kanaLenTo(n){ let s = 0; for (let j = 0; j < n && j < g.typer.u.length; j++) s += g.typer.u[j].len; return s; }
+function hintRoma(){
+  const t = g.typer; let s = '';
+  for (let j = t.i; j < g.hintUpTo && j < t.u.length; j++) s += j === t.i ? t.curCand().slice(t.buf.length) : t.first(j);
+  return s;
+}
+function render(){
+  const it = g.item, t = g.typer, gd = t.guide(), touch = S.input === 'touch', dl = touch ? g.tProg : t.doneTextLen();
+  const cur = g.multi.cur, kana = it.kh[cur], shown = it.a[cur];
+  $('#qmeta').innerHTML = `<span class="tag ${it.i}">${IMP[it.i]}</span><span>${esc(leafLabel(it.s))}</span><span>${esc(topicName(it.t))}</span><span>${esc(pageText(it))}</span>`;
+  const covered = !g.reveal || g.liftAnim;
+  const cls = `blank ${it.i}${covered ? ' covered' : ''}`;
+  const blank = `<span class="${cls}" id="blank">${esc(shown)}${covered ? '<span class="sh"></span>' : ''}</span>`;
+  const [pre, post] = it.q.split('＿＿');
+  const qt = $('#qtext'); qt.className = 'qtext' + (it.q.length > 40 ? ' long' : ''); qt.innerHTML = esc(pre) + blank + esc(post || '');
+  if (g.liftAnim){ g.liftAnim = false; requestAnimationFrame(() => requestAnimationFrame(() => { const b = $('#blank'); if (b) b.classList.add('lift'); })); }
+  const others = dispAnswers(it).filter(a => a !== shown);
+  $('#alt').innerHTML = (g.reveal && others.length) ? `別解：<b>${esc(others.join('・'))}</b>　どちらで打っても正解` : (!g.reveal && others.length ? '別解あり：どちらの言い方で打っても正解' : '');
+  const help = $('#help');
+  if (g.reveal){
+    $('#kana').innerHTML = `<span class="d">${esc(kana.slice(0, dl))}</span>${esc(kana.slice(dl))}`;
+    $('#roma').innerHTML = touch ? '' : `<span class="d">${esc(gd.done)}</span><span class="cur">${esc(gd.cur)}</span>${esc(gd.rest)}`;
+    help.innerHTML = S.style === 'hide' ? '<span>答えを確かめて、打って覚えよう。この問題は復習リストに入ります。</span>'
+      : (g.showNote ? '<span>ヒントは「赤シート」で使えます。「覚える」では最初から答えが出ています。</span>' : '');
+    highlight(gd.cur);
+  } else {
+    const hk = Math.max(dl, kanaLenTo(g.hintUpTo));
+    $('#kana').innerHTML = `<span class="d">${esc(kana.slice(0, dl))}</span><span class="h">${esc(kana.slice(dl, hk))}</span>${'○'.repeat(Math.max(0, kana.length - hk))}`;
+    $('#roma').innerHTML = touch ? '' : `<span class="d">${esc(gd.done)}</span><span class="h">${esc(hintRoma())}</span>`;
+    help.innerHTML = touch
+      ? '<button class="hb" type="button" data-act="hint">1文字ヒント</button><button class="hb" type="button" data-act="give">答えを見る</button>' + (g.itemHint ? '<span class="hused">ヒント使用中</span>' : '')
+      : '<button class="hb" data-act="hint"><kbd>Space</kbd>1文字ヒント</button><button class="hb" data-act="give"><kbd>Enter</kbd>答えを見る</button>' + (g.itemHint ? '<span class="hused">ヒント使用中</span>' : '');
+    highlight(g.hintUpTo > t.i ? gd.cur : null);
+  }
+}
+function elapsedSec(){ return (performance.now() - g.t0) / 1000; }
+function updateStats(){
+  const min = g.running ? Math.max(elapsedSec() / 60, 1 / 60) : 1;
+  $('#st1').textContent = g.perfect;
+  $('#st2').textContent = g.miss;
+  $('#st3').textContent = g.running ? Math.round(g.correct / min) : 0;
+  $('#st4').textContent = g.limit === null ? `${g.words}/${g.list.length}` : g.words;
+}
+function tick(){
+  if (!g || !g.running) return;
+  if (g.detail){ requestAnimationFrame(tick); return; }
+  const el = elapsedSec();
+  if (g.limit === null){
+    $('#sec').textContent = fmtTime(el);
+    $('#timerBar').style.width = (g.words / g.list.length * 100) + '%';
+  } else {
+    const left = g.limit - el;
+    $('#timerBar').style.width = Math.max(0, left / g.limit * 100) + '%';
+    $('#sec').textContent = Math.max(0, Math.ceil(left));
+    $('#timer').classList.toggle('low', left <= 10);
+    if (left <= 0) return finish();
+  }
+  requestAnimationFrame(tick);
+}
+function flash(){ const st = $('#stage'); st.classList.remove('miss'); void st.offsetWidth; st.classList.add('miss'); }
+
+function doHint(){
+  if (!g || !g.running || g.detail) return;
+  if (g.reveal){ if (S.style === 'show'){ g.showNote = true; render(); } return; }
+  g.hintUpTo = Math.min(g.typer.u.length, Math.max(g.hintUpTo, S.input === 'touch' ? 0 : g.typer.i) + 1);
+  if (!g.itemHint){ g.itemHint = true; g.hints++; }
+  render();
+  const k = $('#kana'); k.classList.remove('pulse'); void k.offsetWidth; k.classList.add('pulse');
+}
+function doGiveUp(){
+  if (!g || !g.running || g.detail || g.reveal) return;
+  g.reveal = true; g.liftAnim = true; g.itemGive = true; g.gives++; render();
+}
+$('#help').addEventListener('mousedown', e => e.preventDefault());
+$('#help').addEventListener('click', e => { const b = e.target.closest('.hb'); if (!b) return; b.dataset.act === 'hint' ? doHint() : doGiveUp(); });
+
+function itemDone(){
+  const it = g.item, ok = !g.itemMiss && !g.itemHint && !g.itemGive;
+  if (ok) g.perfect++; else g.rec.push({id:it.id, miss:g.itemMiss, hint:g.itemHint, give:g.itemGive});
+  const r = STATS[it.id] || [0, 0, 1];
+  STATS[it.id] = ok ? [r[0] + 1, r[1], 1] : [r[0], r[1] + 1, 0];
+  saveStats();
+  g.lastRec = {ok, miss:g.itemMiss, hint:g.itemHint, give:g.itemGive};
+  const short = it.q.replace('＿＿', '［ ］');
+  $('#last').innerHTML = `${ok ? '○' : '△'} <b class="${ok ? '' : 'ng'}">${esc(it.a[g.multi.cur])}</b>　${esc(short.length > 40 ? short.slice(0, 40) + '…' : short)}`;
+}
+const byId = id => items().find(it => it.id === id);
+
+/* ========== 解説カード ========== */
+function extrasHTML(it){
+  const list = items(), pos = list.findIndex(x => x.id === it.id);
+  const rel = [pos - 1, pos + 1].filter(j => list[j] && list[j].s === it.s && list[j].t === it.t && list[j].a[0] !== it.a[0]);
+  return `${it.e ? `<div class="dbox"><h4>解説</h4>${esc(it.e)}</div>` : ''}
+    ${it.b ? `<div class="dbox book"><h4>教科書の図・欄外・コラムから</h4>${esc(it.b)}</div>` : ''}
+    ${it.c ? `<div class="dwarn"><h4>取り違え注意</h4>${esc(it.c)}</div>` : ''}
+    ${it.j ? `<div class="dkanji"><h4>書き取り・入力の注意</h4>${esc(it.j)}</div>` : ''}
+    ${(TB2KT[it.id] || []).length ? `<div class="dkt"><h4>この語が出た共テ・センター</h4>${TB2KT[it.id].slice(0, 4).map(id => { const q = kById(id); return `<span class="yr">${esc(examOf(q))}</span>${esc(q.kk ? q.kk.title : q.q.split('\n')[0])}`; }).join('<br>')}</div>` : ''}
+    ${rel.length ? `<div class="drel"><h4>前後の問題とあわせて覚える</h4>${rel.map(j => '・' + filledHTML(list[j], 'a', false)).join('<br>')}</div>` : ''}`;
+}
+function openDetail(){
+  const it = g.item, r = g.lastRec, cur = g.multi.cur;
+  g.detail = true; g.pausedAt = performance.now(); g.detailAt = performance.now();
+  highlight(null);
+  $('#qwrap').classList.add('hidden');
+  const status = r.ok ? '<span class="ok">ノーミスで正解</span>'
+    : `<span class="ng">${r.give ? '答えを見た' : r.hint ? 'ヒントを使った' : 'ミス ' + r.miss + '回'} → 復習リストに入りました</span>`;
+  const ans = dispAnswers(it);
+  const long = ans[0].length > 12;
+  const el = elapsedSec();
+  const timeTxt = g.limit === null ? `経過 ${fmtTime(el)}` : `残り ${Math.max(0, Math.ceil(g.limit - el))}秒`;
+  const html = `
+    <div class="dtop"><div class="dans ${it.i}${long ? ' long' : ''}">${esc(ans[0])}${ans.length > 1 ? `<small>別解：${esc(ans.slice(1).join('・'))}</small>` : ''}</div>
+    <div class="dread">${esc(it.kh[cur])}<span class="m">${esc(g.typer.typed.join(''))}</span></div></div>
+    <div class="dsent">${filledHTML(it, 'a', false)}</div>
+    ${extrasHTML(it)}
+    <div class="smeta"><span class="tag ${it.i}">${IMP[it.i]}</span><span>${esc(leafLabel(it.s))}</span><span>${esc(topicName(it.t))}</span><span>${esc(pageText(it))}</span></div>
+    <div class="dbar"><button class="nextbtn" type="button" data-next>次の問題へ${S.input === 'touch' ? '' : '（Space）'}</button>
+      <div class="sline">${status}<span>${timeTxt}</span><span>完了 <b>${g.limit === null ? g.words + '/' + g.list.length : g.words}</b></span><span>ノーミス <b>${g.perfect}</b></span><span>ミス <b>${g.miss}</b></span><button class="q" type="button" data-quit>中断</button></div></div>`;
+  const d = $('#detail'); d.innerHTML = html; d.classList.remove('hidden');
+  $('#sPlay').classList.add('detailing');
+  if (document.activeElement) document.activeElement.blur();
+  window.scrollTo(0, 0);
+}
+$('#detail').addEventListener('click', e => { if (e.target.closest('[data-quit]')) return backToStart(); if (e.target.closest('[data-next]') && g && g.detail) closeDetail(); });
+$('#quit').addEventListener('click', () => backToStart());
+function closeDetail(){
+  g.detail = false; g.t0 += performance.now() - g.pausedAt;
+  $('#sPlay').classList.remove('detailing'); $('#mini').classList.add('hidden');
+  $('#detail').classList.add('hidden'); $('#qwrap').classList.remove('hidden');
+  if (g.limit !== null && elapsedSec() >= g.limit) return finish();
+  nextItem();
+}
+
+/* ========== 結果 ========== */
+function finish(){
+  g.running = false; g.detail = false; highlight(null);
+  $('#sPlay').classList.remove('detailing'); $('#mini').classList.add('hidden');
+  $('#detail').classList.add('hidden'); $('#qwrap').classList.remove('hidden');
+  const el = g.limit === null ? elapsedSec() : g.limit;
+  const total = g.correct + g.miss, acc = total ? g.correct / total : 0;
+  const kpm = Math.round(g.correct / Math.max(el / 60, 1 / 60));
+  const pct = g.words ? Math.round(g.perfect / g.words * 100) : 0;
+  const ranks = [[95,'S','完璧。この調子なら本番も大丈夫。'],[85,'A','85%を超えました。復習リストをつぶして仕上げよう。'],[70,'B','あと少しで85%。まちがえた問題だけをもう一度。'],[50,'C','覚えきれていない言葉があります。「覚える」で何周かしてから赤シートへ。'],[0,'D','まずは「覚える」で答えを見ながら打つところから。']];
+  const r = g.words ? ranks.find(x => pct >= x[0]) : ranks[4];
+  $('#rLetter').textContent = r[1]; $('#rMsg').textContent = r[2]; $('#rSubj').textContent = '地理探究';
+  const st = $('#stamp'); st.classList.remove('pop'); void st.offsetWidth; st.classList.add('pop');
+  $('#r1').textContent = pct + '%';
+  $('#r2').textContent = g.limit === null ? `${g.words}/${g.list.length}` : g.words;
+  $('#r3').textContent = g.perfect; $('#r4').textContent = kpm;
+  $('#r5').textContent = (acc * 100).toFixed(1) + '%';
+  $('#r6').textContent = `${g.hints}／${g.gives}`;
+  const weak = Object.entries(g.missMap).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  $('#rWeak').innerHTML = weak.length ? weak.map(([k, n]) => `<span class="keychip">${k === ' ' ? 'space' : esc(k)}<i>×${n}</i></span>`).join('') : '<span>なし</span>';
+  let isBest = false;
+  if (!g.isReview){
+    const prev = +(store.get(bestKey()) || 0); isBest = g.perfect > prev;
+    if (isBest) store.set(bestKey(), g.perfect);
+  }
+  $('#rBest').classList.toggle('hidden', !isBest);
+  if (g.rec.length){
+    $('#reviewNote').textContent = `${g.rec.length}問。テストで落としやすいのはここです`;
+    $('#rlist').innerHTML = g.rec.map(x => {
+      const it = byId(x.id);
+      const why = x.give ? '答えを見た' : x.hint ? 'ヒント' : `ミス${x.miss}回`;
+      return `<div class="ritem"><div>${filledHTML(it, 'a', false)}</div><div class="why">${why}</div></div>`;
+    }).join('');
+  } else {
+    $('#reviewNote').textContent = '';
+    $('#rlist').innerHTML = `<div class="ritem"><div>${g.words ? '全問ノーミス。次は赤シートや別の範囲に挑戦しよう。' : 'まだ1問も解いていません。'}</div></div>`;
+  }
+  $('#btnReview').classList.toggle('hidden', !g.rec.length);
+  show('result');
+}
+function startReview(){ if (g && g.rec && g.rec.length) startGame(g.rec.map(x => byId(x.id)), true); }
+function backToStart(){
+  if (MODE === 'en'){ show('estart'); renderEStart(); return; }
+  if (MODE === 'kt'){ if (g){ g.running = false; clearTimeout(g.cd); } return kBackStart(); }
+  if (g){ g.running = false; clearTimeout(g.cd); }
+  show('start'); renderStart();
+}
+$('#btnStart').addEventListener('click', () => startSelected());
+$('#btnRetry').addEventListener('click', () => { if (g && g.isReview) startReview(); else startGame(); });
+$('#btnReview').addEventListener('click', startReview);
+$('#btnBack').addEventListener('click', backToStart);
+
+/* ========== 問題一覧 ========== */
+const L = {sec:'all', imp:'all', q:'', sheet:false, open:new Set()};
+function listItems(){
+  const q = L.q.trim().replace(/^p\.?/i, 'p.');
+  return items().filter(it => {
+    if (L.sec !== 'all' && it.s !== L.sec) return false;
+    if (L.imp === 'weak' ? !isWeak(it) : !impOk(it, L.imp)) return false;
+    if (q && !(it.q + it.a.join('') + it.k.join('') + it.e + it.b + it.c + ' p.' + it.p + ' ' + topicName(it.t)).includes(q)) return false;
+    return true;
+  });
+}
+function openList(){ L.open = new Set(); show('list'); renderList(); }
+function renderList(){
+  $('#lTitle').textContent = '地理探究　問題一覧';
+  $('#lDesc').textContent = '行をクリックすると解説が開きます。赤シートをかけると答えが隠れ、クリックした行だけめくれます。';
+  $('#lSheet').classList.toggle('on', L.sheet);
+  $('#lSheet').textContent = L.sheet ? '赤シートを外す' : '赤シートをかける';
+  $('#lSecs').innerHTML = `<button data-s="all" class="${L.sec === 'all' ? 'on' : ''}">全部</button>` +
+    readyLeaves().map(id => `<button data-s="${esc(id)}" class="${id === L.sec ? 'on' : ''}">${esc(leafLabel(id))}</button>`).join('');
+  $('#lImp').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === L.imp));
+  const arr = listItems();
+  const weakN = arr.filter(isWeak).length;
+  $('#lSum').textContent = `${arr.length}問を表示${weakN ? `（うち苦手 ${weakN}問）` : ''}`;
+  const body = $('#lBody');
+  body.classList.toggle('covered-list', L.sheet);
+  if (!arr.length){ body.innerHTML = `<div class="lempty">${L.imp === 'weak' ? 'まだ苦手な問題はありません。練習すると、まちがえた問題がここに出ます。' : '条件に合う問題がありません。'}</div>`; $('#lPlay').disabled = true; return; }
+  $('#lPlay').disabled = false;
+  let html = '', curS = null, curT = null, no = 0;
+  arr.forEach(it => {
+    if (it.s !== curS){
+      if (curS !== null) html += '</div>';
+      curS = it.s; curT = null;
+      const l = leafOf(it.s);
+      html += `<div class="lsec"><h3>${esc(leafLabel(it.s))}<small>${esc(l && l.pg || '')}</small></h3>`;
+    }
+    if (it.t !== curT){ curT = it.t; html += `<div class="ltopic">${esc(topicName(it.t))}</div>`; }
+    no++;
+    const r = STATS[it.id];
+    const ex = [
+      it.e ? `<div><b>解説</b>　${esc(it.e)}</div>` : '',
+      it.b ? `<div><b>図・欄外・コラムから</b>　${esc(it.b)}</div>` : '',
+      it.c ? `<div class="w">取り違え注意：${esc(it.c)}</div>` : '',
+      it.j ? `<div class="w">書き取り・入力の注意：${esc(it.j)}</div>` : '',
+      `<div>読み：${esc(uniq(it.k).join('／'))}</div>`
+    ].join('');
+    html += `<div class="li${L.open.has(it.id) ? ' open' : ''}" data-id="${esc(it.id)}">
+      <span class="no">${no}</span>
+      <div class="qt">${filledHTML(it, 'ans', true)}</div>
+      <div class="side"><span>${esc(pageText(it))}</span><span class="tag ${it.i}">${IMP[it.i]}</span>${r ? (r[2] === 0 ? '<span class="weakmark">苦手</span>' : `<span>○${r[0]}　△${r[1]}</span>`) : ''}</div>
+      <div class="ex">${ex}</div></div>`;
+  });
+  html += '</div>';
+  body.innerHTML = html;
+}
+$('#lBody').addEventListener('click', e => {
+  const li = e.target.closest('.li'); if (!li) return;
+  const id = li.dataset.id;
+  if (L.open.has(id)) L.open.delete(id); else L.open.add(id);
+  li.classList.toggle('open');
+});
+$('#lSheet').addEventListener('click', () => { L.sheet = !L.sheet; L.open = new Set(); renderList(); });
+$('#lSecs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; L.sec = b.dataset.s; renderList(); });
+$('#lImp').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; L.imp = b.dataset.v; renderList(); });
+$('#lSearch').addEventListener('input', e => { L.q = e.target.value; renderList(); });
+$('#lBack').addEventListener('click', () => { if (prevScreen === 'result') show('result'); else backToStart(); });
+$('#lPlay').addEventListener('click', () => { const arr = listItems(); if (!arr.length) return; if (S.style === 'card') startCards(arr); else startGame(arr, false); });
+
+
+/* ========== 単語帳（タップでめくる・スワイプで仕分け） ========== */
+let fc = null;
+function startCards(list, isReview, en){
+  if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+  const src = list || pool();
+  if (!src.length) return;
+  fc = {src, queue: en ? [...src] : S.book ? [...src] : shuffle(src), total: src.length, known: 0, first: new Map(), later: [],
+        cur: null, flipped: false, busy: false, done: false, isReview: !!isReview, hist: [], peek: -1, pflip: true, en: !!en};
+  show('card');
+  $('#cPlay').classList.remove('hidden'); $('#cDone').classList.add('hidden');
+  nextCard();
+}
+function nextCard(){
+  if (!fc.queue.length) return finishCards();
+  fc.cur = fc.queue.shift(); fc.flipped = false; fc.peek = -1;
+  fillCard(true); window.scrollTo(0, 0);
+}
+const peeking = () => fc && fc.peek >= 0;
+function fillCard(enter){
+  const pk = peeking(), h = pk ? fc.hist[fc.peek] : null;
+  const it = pk ? h.it : fc.cur, flipped = pk ? fc.pflip : fc.flipped;
+  const card = $('#fcard');
+  card.classList.toggle('front', !flipped);
+  card.classList.toggle('peek', pk);
+  if (fc.en) eCardFill(it, flipped);
+  else {
+  $('#fMeta').innerHTML = `<span class="tag ${it.i}">${IMP[it.i]}</span><span>${esc(leafLabel(it.s))}</span><span>${esc(topicName(it.t))}</span><span>${esc(pageText(it))}</span>`;
+  const [pre, post] = it.q.split('＿＿');
+  if (!flipped){
+    $('#fBody').innerHTML = `<div class="fq${it.q.length > 40 ? ' long' : ''}">${esc(pre)}<span class="fblank">？</span>${esc(post || '')}</div>`;
+  } else {
+    const ans = dispAnswers(it), long = ans[0].length > 12;
+    $('#fBody').innerHTML = `<div class="dtop"><div class="dans ${it.i}${long ? ' long' : ''}">${esc(ans[0])}${ans.length > 1 ? `<small>別解：${esc(ans.slice(1).join('・'))}</small>` : ''}</div>
+      <div class="dread">${esc(uniq(it.k.map(toHira)).join('／'))}</div></div>
+      <div class="dsent">${filledHTML(it, 'a', false)}</div>${extrasHTML(it)}`;
+  }
+  }
+  const canPrev = pk ? fc.peek > 0 : fc.hist.length > 0;
+  const mid = pk
+    ? `<span class="pk">前の札を見返し中</span><span>${h.ok ? '覚えた' : '<span class="ng">まだ</span>'}にした札</span><button class="q" type="button" data-f="fwd">今の札へ →</button>`
+    : `<span>残り <b>${fc.queue.length + 1}</b>枚</span><span>覚えた <b>${fc.known}</b>/${fc.total}</span><span class="ng">まだ ${fc.later.length}</span>`;
+  $('#fBtns').innerHTML = `<div class="sline"><button class="q prev" type="button" data-f="prev" ${canPrev ? '' : 'disabled'}>← 前へ</button>${mid}<button class="q" type="button" data-f="quit">中断</button></div>`;
+  if (enter){ card.classList.remove('enter'); void card.offsetWidth; card.classList.add('enter'); }
+}
+function flipCard(){
+  if (!fc || fc.done || fc.busy || screen !== 'card') return;
+  fc.busy = true;
+  const c = $('#fcard'); c.classList.remove('enter', 'flip'); void c.offsetWidth; c.classList.add('flip');
+  setTimeout(() => { if (peeking()) fc.pflip = !fc.pflip; else fc.flipped = !fc.flipped; fillCard(); }, 150);
+  setTimeout(() => { fc.busy = false; c.classList.remove('flip'); }, 310);
+  window.scrollTo(0, 0);
+}
+function markCard(ok){
+  if (!fc || fc.done || fc.busy || !fc.flipped || peeking()) return;
+  const it = fc.cur;
+  if (!fc.first.has(it.id)){
+    fc.first.set(it.id, ok);
+    if (fc.en) eRecord(it, ok);
+    else {
+    const r = STATS[it.id] || [0, 0, 1];
+    STATS[it.id] = ok ? [r[0] + 1, r[1], 1] : [r[0], r[1] + 1, 0];
+    saveStats();
+    }
+    if (!ok) fc.later.push(it.id);
+  }
+  fc.hist.push({it, ok});
+  if (ok) fc.known++;
+  else fc.queue.splice(Math.min(fc.queue.length, 6), 0, it);   // 6枚あとにもう一度出す
+  nextCard();
+}
+/* 前の札を見返す（判定はそのまま） */
+function prevCard(){
+  if (!fc || fc.done || fc.busy) return;
+  if (peeking()){ if (fc.peek === 0) return; fc.peek--; }
+  else { if (!fc.hist.length) return; fc.peek = fc.hist.length - 1; }
+  fc.pflip = true; fillCard(true); window.scrollTo(0, 0);
+}
+function fwdCard(){
+  if (!peeking() || fc.busy) return;
+  fc.peek = fc.peek + 1 < fc.hist.length ? fc.peek + 1 : -1;
+  fc.pflip = true; fillCard(true); window.scrollTo(0, 0);
+}
+/* スワイプ：裏にしたら 左＝覚えた・右＝まだ。見返し中はどちらへはらっても次へ */
+const canSwipe = () => fc && !fc.done && (peeking() || fc.flipped);
+function flyCard(right){
+  const ok = !right;   // 左へはらう＝覚えた、右へはらう＝まだ
+  if (!canSwipe() || fc.busy) return;
+  fc.busy = true;
+  const c = $('#fcard'), lab = $('#fSwipe');
+  if (!peeking()){ lab.className = 'fswipe ' + (ok ? 'ok' : 'ng'); lab.textContent = ok ? '覚えた' : 'まだ'; lab.style.opacity = 1; }
+  c.style.transition = 'transform .22s ease-in, opacity .22s ease-in';
+  c.style.transform = `translateX(${right ? 120 : -120}vw) rotate(${right ? 16 : -16}deg)`;
+  c.style.opacity = '0';
+  setTimeout(() => {
+    c.style.transition = 'none'; c.style.transform = ''; c.style.opacity = '';
+    lab.style.opacity = 0; fc.busy = false;
+    if (peeking()) fwdCard(); else markCard(ok);
+  }, 230);
+}
+let drag = null;
+function resetDrag(animate){
+  const c = $('#fcard');
+  c.style.transition = animate ? 'transform .2s ease-out' : 'none';
+  c.style.transform = '';
+  $('#fSwipe').style.opacity = 0;
+}
+(function(){
+  const c = $('#fcard'), lab = $('#fSwipe');
+  c.addEventListener('pointerdown', e => {
+    if (!fc || fc.done || fc.busy || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    drag = {id:e.pointerId, x:e.clientX, y:e.clientY, dx:0, mode:null};
+  });
+  c.addEventListener('pointermove', e => {
+    if (!drag || drag.id !== e.pointerId) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.mode){
+      if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2){ drag.mode = 'h'; try { c.setPointerCapture(e.pointerId); } catch(_){} }
+      else if (Math.abs(dy) > 10) drag.mode = 'v';
+    }
+    if (drag.mode !== 'h') return;
+    e.preventDefault();
+    drag.dx = dx;
+    const live = canSwipe(), x = live ? dx : dx * 0.2;
+    c.style.transition = 'none';
+    c.style.transform = `translateX(${x}px) rotate(${x / 28}deg)`;
+    if (live && !peeking()){
+      lab.className = 'fswipe ' + (dx < 0 ? 'ok' : 'ng'); lab.textContent = dx < 0 ? '覚えた' : 'まだ';
+      lab.style.opacity = Math.min(1, Math.abs(dx) / 90);
+    }
+  });
+  const end = e => {
+    if (!drag || drag.id !== e.pointerId) return;
+    const d = drag; drag = null;
+    if (e.type === 'pointercancel'){ resetDrag(true); return; }
+    if (d.mode === 'h'){
+      const thr = Math.min(110, c.offsetWidth * 0.22);
+      if (canSwipe() && Math.abs(d.dx) > thr) flyCard(d.dx > 0); else resetDrag(true);
+    } else if (!d.mode){
+      if (e.target.closest && e.target.closest('a,button')) return;
+      flipCard();
+    }
+  };
+  c.addEventListener('pointerup', end);
+  c.addEventListener('pointercancel', end);
+})();
+function finishCards(){
+  fc.done = true;
+  const firstOk = [...fc.first.values()].filter(x => x).length;
+  $('#cPlay').classList.add('hidden'); $('#cDone').classList.remove('hidden');
+  $('#c1').textContent = fc.total; $('#c2').textContent = firstOk; $('#c3').textContent = fc.later.length;
+  $('#cDoneMsg').textContent = fc.later.length
+    ? `${fc.total}枚すべて「覚えた」になりました。「まだ」にした${fc.en ? '単語は明日もう一度出ます' : '札は苦手な問題として記録されています'}。`
+    : fc.en ? `${fc.total}枚すべて1回で覚えていました。覚えた単語は3日後以降にまた出ます。` : `${fc.total}枚すべて1回で覚えていました。次は赤シートで打って確かめよう。`;
+  $('#cListNote').textContent = fc.later.length ? `${fc.later.length}枚` : '';
+  $('#cList').innerHTML = fc.later.length
+    ? fc.later.map(id => fc.en ? `<div class="ritem"><div><b>${esc(eById(id).question)}</b>　${esc(eById(id).answer)}</div><div class="why">${esc(eById(id).unit)}</div></div>` : `<div class="ritem"><div>${filledHTML(byId(id), 'a', false)}</div><div class="why">${esc(pageText(byId(id)))}</div></div>`).join('')
+    : '<div class="ritem"><div>なし</div></div>';
+  $('#cReview').classList.toggle('hidden', !fc.later.length);
+  window.scrollTo(0, 0);
+}
+function cardsReview(){ if (fc && fc.later.length) startCards(fc.en ? shuffle(fc.later.map(eById)) : fc.later.map(byId), true, fc.en); }
+$('#fBtns').addEventListener('click', e => {
+  const b = e.target.closest('[data-f]'); if (!b || b.disabled) return;
+  const f = b.dataset.f;
+  if (f === 'quit') return backToStart();
+  if (f === 'prev') prevCard();
+  else if (f === 'fwd') fwdCard();
+});
+$('#cQuit').addEventListener('click', () => backToStart());
+$('#cRetry').addEventListener('click', () => startCards(fc.en ? shuffle(fc.src) : fc.src, fc.isReview, fc.en));
+$('#cReview').addEventListener('click', cardsReview);
+$('#cBack').addEventListener('click', () => backToStart());
+function cardKey(e, isSpace, isEnter){
+  if (fc && fc.done){
+    if (isSpace || isEnter){ e.preventDefault(); startCards(fc.en ? shuffle(fc.src) : fc.src, fc.isReview, fc.en); }
+    else if (e.key === 'Escape') backToStart();
+    else if (e.key === 'r' || e.key === 'R') cardsReview();
+    return;
+  }
+  if (e.key === 'Escape'){ backToStart(); return; }
+  if (isSpace || isEnter){ e.preventDefault(); flipCard(); return; }
+  if (e.key === 'ArrowUp' || e.key === 'Backspace'){ e.preventDefault(); prevCard(); return; }
+  if (peeking() && (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === 'ArrowLeft')){ e.preventDefault(); fwdCard(); return; }
+  if (e.key === 'ArrowRight'){ e.preventDefault(); flyCard(true); }
+  else if (e.key === 'ArrowLeft'){ e.preventDefault(); flyCard(false); }
+}
+
+/* ========== キー操作 ========== */
+document.addEventListener('keydown', e => {
+  const isSpace = e.code === 'Space' || e.key === ' ' || e.key === '　' || e.key === 'Spacebar';
+  const isEnter = e.key === 'Enter' || e.code === 'Enter' || e.code === 'NumpadEnter';
+  if (screen[0] === 'k'){ ktKey(e, isSpace, isEnter); return; }
+  if (screen === 'card'){ cardKey(e, isSpace, isEnter); return; }
+  if (screen === 'estart'){
+    if ((isSpace || isEnter) && !(e.target && e.target.closest && e.target.closest('button,input'))){ e.preventDefault(); eStart(); }
+    return;
+  }
+  if (screen === 'list'){
+    if (e.key === 'Escape'){ if (prevScreen === 'result') show('result'); else backToStart(); }
+    return;
+  }
+  if (screen === 'start'){
+    if ((isSpace || isEnter) && !$('#btnStart').disabled && !(e.target && e.target.closest && e.target.closest('button,input'))){ e.preventDefault(); startSelected(); }
+    return;
+  }
+  if (screen === 'result'){
+    if (isSpace || isEnter){ e.preventDefault(); g && g.isReview ? startReview() : startGame(); }
+    else if (e.key === 'Escape') backToStart();
+    else if (e.key === 'r' || e.key === 'R') startReview();
+    return;
+  }
+  if (e.key === 'Escape'){ backToStart(); return; }
+  if (!g || !g.running){ if (isSpace || e.key === 'Tab') e.preventDefault(); return; }
+  if (g.detail){
+    if (isSpace || isEnter){ e.preventDefault(); if (performance.now() - g.detailAt > 250) closeDetail(); }
+    else if (e.key === 'Tab') e.preventDefault();
+    return;
+  }
+  if (S.input === 'touch') return;
+  if (isSpace || e.key === 'Tab'){ e.preventDefault(); doHint(); return; }
+  if (isEnter){ e.preventDefault(); doGiveUp(); return; }
+  if (e.isComposing || e.key === 'Process' || e.keyCode === 229){ $('#ime').classList.remove('hidden'); return; }
+  if (e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1) return;
+  e.preventDefault();
+  $('#ime').classList.add('hidden');
+  const k = e.key.toLowerCase();
+  const expected = g.typer.nextKey();
+  const r = g.multi.key(k);
+  g.typer = g.multi.t;
+  if (r === 'miss'){ g.miss++; g.itemMiss++; g.missMap[expected] = (g.missMap[expected] || 0) + 1; flash(); }
+  else {
+    g.correct++;
+    if (r === 'done'){ completeItem(); return; }
+  }
+  render(); updateStats();
+});
+
+
+/* ========== スマホ・タブレットの入力欄 ========== */
+function completeItem(){
+  itemDone(); g.words++; g.wi++; updateStats();
+  if (S.detail) openDetail(); else nextItem();
+}
+const normIn = v => toHira(v.replace(/[Ａ-Ｚａ-ｚ０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))).replace(/[\s　＝=・･]/g, '');
+/* フリック入力の途中（濁点をつける前・小さい字にする前）でも誤りにしないため、最後の1字は清音・大きい字にそろえて比べる */
+const BASE = (() => {
+  const m = {}, src = 'がぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽゔぁぃぅぇぉゃゅょっゎ', dst = 'かきくけこさしすせそたちつてとはひふへほはひふへほうあいうえおやゆよつわ';
+  for (let i = 0; i < src.length; i++) m[src[i]] = dst[i];
+  return m;
+})();
+const base = c => BASE[c] || c;
+function looseStarts(target, v){
+  if (v.length > target.length) return false;
+  if (!target.startsWith(v.slice(0, -1))) return false;
+  const a = v[v.length - 1], b = target[v.length - 1];
+  return a === b || base(a) === base(b);
+}
+function judge(raw){
+  const it = g.item, v = normIn(raw);
+  if (!v) return {state:'empty'};
+  const targets = it.kh.map((k, i) => [i, normIn(k), normIn(it.a[i])]);
+  for (const [i, k, a] of targets) if (v === k || v === a) return {state:'done', cur:i};
+  if (/^[a-z0-9\-]+$/.test(v)){
+    const m = new Multi(it.kh); let r = 'ok';
+    for (const ch of v){ r = m.key(ch); if (r === 'miss' || r === 'done') break; }
+    if (r === 'done' && m.t.i >= m.t.u.length) return {state:'done', cur:m.cur};
+    if (r === 'miss') return {state:'wrong'};
+    return {state:'prefix', cur:m.cur, prog:m.t.doneTextLen()};
+  }
+  for (const [i, k] of targets) if (looseStarts(k, v)) return {state:'prefix', cur:i, prog:v.length - 1 + (k[v.length - 1] === v[v.length - 1] ? 1 : 0)};
+  for (const [i, , a] of targets) if (a.startsWith(v)) return {state:'prefix', cur:i, prog:0};
+  return {state:'wrong'};
+}
+function buzz(){ try { if (navigator.vibrate) navigator.vibrate(90); } catch(e){} }
+function touchInput(){
+  if (!g || !g.running || g.detail) return;
+  const ti = $('#tin'), j = judge(ti.value);
+  const wrong = j.state === 'wrong';
+  $('#tform').classList.toggle('ng', wrong);
+  if (j.state === 'done'){
+    g.multi.cur = j.cur; g.typer = g.multi.t;
+    g.correct += g.item.kh[j.cur].length; g.wasWrong = false;
+    ti.blur(); completeItem(); return;
+  }
+  if (wrong && !g.wasWrong){ g.miss++; g.itemMiss++; flash(); buzz(); }
+  g.wasWrong = wrong;
+  if (j.state === 'prefix'){ g.multi.cur = j.cur; g.typer = g.multi.t; g.tProg = j.prog; }
+  else if (j.state === 'empty') g.tProg = 0;
+  render(); updateStats();
+}
+$('#tin').addEventListener('input', () => touchInput());
+$('#tin').addEventListener('compositionupdate', () => setTimeout(touchInput, 0));
+$('#tin').addEventListener('compositionend', () => setTimeout(touchInput, 0));
+$('#tform').addEventListener('submit', e => { e.preventDefault(); touchInput(); });
+
+
+/* ========== 共テ過去問モード ========== */
+const KD = KDATA || {units:[], items:[]};
+const KI = KD.items;
+const kById = id => KI.find(x => x.id === id);
+const TYPE = {qa:'一問一答', tf:'正誤', choice4:'4択', combo:'正誤の組合せ', order:'並べ替え'};
+const FREQ = {3:'頻出', 2:'時々', 1:'まれ'};
+/* 教科書の問題 → その語が出た共テの問題（逆引き） */
+const TB2KT = {};
+for (const q of KI) for (const id of (q.tb || [])) (TB2KT[id] = TB2KT[id] || []).push(q.id);
+const geoIds = new Set(items().map(x => x.id));
+
+let MODE = store.get('geo-dojo-mode') === 'kt' && KI.length ? 'kt' : store.get('geo-dojo-mode') === 'en' ? 'en' : 'geo';
+let KS0 = {v:1, units:KD.units.map(u => u.id), freq:'1', kind:'all', num:'20', due:false, weak:false, card:true, img:true};
+let KS = Object.assign({}, KS0);
+try { Object.assign(KS, JSON.parse(store.get('geo-kt-settings') || '{}') || {}); } catch(e){}
+KS.units = (KS.units || []).filter(u => KD.units.some(x => x.id === u));
+if (!KS.units.length) KS.units = KD.units.map(u => u.id);
+const saveKS = () => store.set('geo-kt-settings', JSON.stringify(KS));
+let KR = {};
+try { KR = JSON.parse(store.get('geo-kt-stats') || '{}') || {}; } catch(e){}
+const saveKR = () => store.set('geo-kt-stats', JSON.stringify(KR));
+const today = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 864e5); };
+const GAP = [1, 3, 7, 14, 30, 60];
+const kDue = q => { const r = KR[q.id]; return !!r && r.due <= today(); };
+const kWeak = q => { const r = KR[q.id]; return !!r && r.last === 0; };
+function kRecord(q, ok){
+  const r = KR[q.id] || {st:0, due:0, ok:0, ng:0, last:null};
+  if (ok){ r.ok++; r.st = Math.min(r.st + 1, GAP.length - 1); r.due = today() + GAP[r.st]; r.last = 1; }
+  else { r.ng++; r.st = 0; r.due = today() + 1; r.last = 0; }
+  KR[q.id] = r; saveKR();
+}
+const yearOf = q => (q.src.match(/^(\d{4})/) || [,''])[1];
+const examOf = q => { const m = q.src.match(/^(\d{4})\s*(本試験|追試験|追再試験)/); return m ? `${m[1]} ${m[2]}` : ''; };
+const unitName = id => (KD.units.find(u => u.id === id) || {}).name || id;
+const tbPart = q => (q.src.split(' / ')[1] || '').trim();
+const kindOk = (q, k) => k === 'all' || (k === 'qa' ? q.ty === 'qa' : q.ty !== 'qa' && q.ty !== 'order');
+
+function setMode(m){
+  MODE = m; store.set('geo-dojo-mode', m);
+  document.body.dataset.mode = m;
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.s === m));
+  $('#logoSub').textContent = m === 'kt' ? '共テ・センター過去問 一問一答' : m === 'en' ? '英単語 単語帳（スワイプで仕分け）' : '地理探究 一問一答（タイピング・単語帳）';
+  if (m === 'kt'){ show('kstart'); renderKStart(); } else if (m === 'en'){ show('estart'); renderEStart(); } else { show('start'); renderStart(); }
+}
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => { if (screen === 'start' || screen === 'kstart' || screen === 'estart' || screen === 'list' || screen === 'klist') setMode(t.dataset.s); }));
+
+/* ----- スタート ----- */
+function kPool(){
+  return KI.filter(q => KS.units.includes(q.u) && q.f >= +KS.freq && kindOk(q, KS.kind) && (!KS.due || kDue(q)) && (!KS.weak || kWeak(q)));
+}
+function renderKStart(){
+  const base = KI.filter(q => KS.units.includes(q.u) && kindOk(q, KS.kind));
+  $('#kF3').textContent = `${base.filter(q => q.f >= 3).length}問`;
+  $('#kF2').textContent = `${base.filter(q => q.f >= 2).length}問`;
+  $('#kF1').textContent = `${base.length}問`;
+  $('#kUnits').innerHTML = `<button data-u="__all" class="${KS.units.length === KD.units.length ? 'on' : ''}">すべて</button>` + KD.units.map(u => {
+    const n = KI.filter(q => q.u === u.id).length;
+    return `<button data-u="${esc(u.id)}" class="${KS.units.includes(u.id) ? 'on' : ''}" ${n ? '' : 'disabled'}>${esc(u.name)}<span class="n">${n ? n + '問' : '準備中'}</span></button>`;
+  }).join('');
+  document.querySelectorAll('.seg[data-kgroup]').forEach(seg => seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === String(KS[seg.dataset.kgroup]))));
+  $('#kDue').checked = KS.due; $('#kWeak').checked = KS.weak; $('#kCard').checked = KS.card; $('#kImg').checked = KS.img !== false;
+  const dueN = KI.filter(kDue).length, weakN = KI.filter(kWeak).length;
+  $('#kDueNote').textContent = dueN ? `（今日 ${dueN}問）` : '（いまはありません）';
+  $('#kWeakNote').textContent = weakN ? `（${weakN}問）` : '（まだありません）';
+  const n = kPool().length, take = KS.num === 'all' ? n : Math.min(n, +KS.num);
+  $('#kCount').innerHTML = n ? `<b>${take}</b>問を出題${take < n ? `（条件に合う${n}問から）` : ''}` : '条件に合う問題がありません。分野や頻度を変えてください。';
+  $('#kStartBtn').disabled = !n;
+}
+$('#kUnits').addEventListener('click', e => {
+  const b = e.target.closest('button[data-u]'); if (!b || b.disabled) return;
+  const all = KD.units.filter(u => KI.some(q => q.u === u.id)).map(u => u.id);
+  if (b.dataset.u === '__all') KS.units = KS.units.length >= all.length ? [] : all;
+  else KS.units = KS.units.includes(b.dataset.u) ? KS.units.filter(x => x !== b.dataset.u) : [...KS.units, b.dataset.u];
+  saveKS(); renderKStart();
+});
+document.querySelectorAll('.seg[data-kgroup]').forEach(seg => seg.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; KS[seg.dataset.kgroup] = b.dataset.v; saveKS(); renderKStart();
+}));
+$('#kDue').addEventListener('change', e => { KS.due = e.target.checked; saveKS(); renderKStart(); });
+$('#kWeak').addEventListener('change', e => { KS.weak = e.target.checked; saveKS(); renderKStart(); });
+$('#kCard').addEventListener('change', e => { KS.card = e.target.checked; saveKS(); });
+$('#kImg').addEventListener('change', e => { KS.img = e.target.checked; saveKS(); });
+/* 過去問の画像（非公開版のみ） */
+const KKP = {}, KKS = {};
+function kkLoad(n){
+  const k = n.split('_')[0];
+  if (!KKP[k]) KKP[k] = getData('data/kkp/' + k + '.json').then(o => { Object.assign(KKS, o); return o; }).catch(e => { delete KKP[k]; throw e; });
+  return KKP[k];
+}
+function kkFill(root){
+  (root || document).querySelectorAll('img[data-kimg]:not([src])').forEach(im => {
+    const n = im.dataset.kimg;
+    if (KKS[n]) { im.src = KKS[n]; return; }
+    kkLoad(n).then(() => { if (KKS[n]) im.src = KKS[n]; }).catch(() => { im.alt = '画像を読み込めませんでした（通信を確認してください）'; });
+  });
+}
+new MutationObserver(() => kkFill()).observe(document.body, {childList:true, subtree:true});
+function kImgs(q, open){
+  if (!q.img || !q.img.length) return '';
+  const lab = esc((q.src.split(' / ')[0]).replace(/^(\d{4}) /, '$1年 '));
+  return `<details class="kimg"${open ? ' open' : ''}><summary>元の過去問を見る <small>${lab}</small></summary>
+    <div class="kimgbox">${q.img.map((n, i) => `<img data-kimg="${esc(n)}" alt="" data-zoom="${esc(n)}" class="${i < q.img.length - 1 ? 'lead' : ''}">`).join('')}</div>
+    <div class="kimgnote">画像をタップすると大きく表示します</div></details>`;
+}
+function kZoom(q){
+  const v = $('#kZoom');
+  v.querySelector('.zbody').innerHTML = q.img.map(n => `<img data-kimg="${esc(n)}" alt="">`).join('');
+  v.classList.remove('hidden'); v.scrollTop = 0; document.body.style.overflow = 'hidden';
+}
+function kZoomClose(){ $('#kZoom').classList.add('hidden'); document.body.style.overflow = ''; }
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-zoomclose]')) { kZoomClose(); return; }
+  const im = e.target.closest('img[data-zoom]'); if (!im) return;
+  const q = (typeof kg !== 'undefined' && kg.list && kg.list[kg.i] && (kg.list[kg.i].img || []).includes(im.dataset.zoom)) ? kg.list[kg.i] : KI.find(x => (x.img || []).includes(im.dataset.zoom));
+  if (q) kZoom(q);
+});
+
+/* ----- 出題（3画面） ----- */
+let kg = null;
+function kStart(list){
+  const src = list || kPool(); if (!src.length) return;
+  let L = shuffle(src);
+  if (!list && KS.num !== 'all') L = L.slice(0, +KS.num);
+  kg = {src:list || null, list:L, i:0, step:1, pick:null, ok:null, rec:[], right:0, shown:false};
+  show('kplay'); kRender();
+}
+function kChoices(q){
+  if (!kg.order) kg.order = q.ty === 'choice4' ? shuffle(q.ch) : q.ch;
+  return kg.order;
+}
+function kRender(){
+  const q = kg.list[kg.i];
+  $('#kStep').querySelectorAll('span').forEach((s, j) => { s.className = j + 1 === kg.step ? 'on' : (j + 1 < kg.step ? 'done' : ''); s.classList.toggle('hidden', j === 2 && !(KS.card && q.kk)); });
+  const meta = `<div class="qmeta"><span class="tag ktype">${TYPE[q.ty] || ''}</span><span>${esc(unitName(q.u))}</span><span class="kfreq">${'★'.repeat(q.f)}<small style="color:var(--ink3);font-weight:500">${FREQ[q.f]}</small></span><span>${kg.i + 1} / ${kg.list.length}</span></div>`;
+  let body = '', bar = '';
+  const qtxt = `<div class="kq${q.q.length > 70 ? ' long' : ''}">${esc(q.q)}</div>`;
+  if (kg.step === 1){
+    if (q.ch && q.ty !== 'order'){
+      const cs = kChoices(q), two = cs.length === 2;
+      body = meta + qtxt + (KS.img !== false ? kImgs(q, true) : '') + `<div class="kchoices${two ? ' two' : ''}">${cs.map((c, j) => `<button class="kch" type="button" data-pick="${j}"><b>${j + 1}</b><span>${esc(c)}</span></button>`).join('')}</div>`;
+      bar = `<div class="sline"><span>${two ? '正しいか誤りかを選ぶ' : '番号のキーでも選べます'}</span><button class="q" type="button" data-kquit>中断</button></div>`;
+    } else if (!kg.shown){
+      body = meta + qtxt + (KS.img !== false ? kImgs(q, true) : '') + `<div class="dsent" style="color:var(--ink2)">答えを頭の中で（または紙に）言ってから、答えを見ましょう。</div>`;
+      bar = `<button class="nextbtn" type="button" data-kshow>答えを見る（Space）</button><div class="sline"><button class="q" type="button" data-kquit>中断</button></div>`;
+    } else {
+      body = meta + qtxt + (KS.img !== false ? kImgs(q, false) : '') + `<div class="kans"><small>答え</small>${esc(q.a)}</div>`;
+      bar = `<div class="kself"><button class="fb ok" type="button" data-self="1">できた<small>← / 1</small></button><button class="fb ng" type="button" data-self="0">できなかった<small>→ / 2</small></button></div>`;
+    }
+  } else if (kg.step === 2){
+    body = kStep2(q);
+    const nextCard = KS.card && q.kk;
+    bar = `<button class="nextbtn" type="button" data-knext>${nextCard ? 'この知識で解ける過去問へ ▸' : (kg.i + 1 < kg.list.length ? '次の問題へ' : '結果を見る')}（Space）</button>` + kSline();
+  } else {
+    body = kStep3(q);
+    bar = `<button class="nextbtn" type="button" data-knext>${kg.i + 1 < kg.list.length ? '次の問題へ' : '結果を見る'}（Space）</button>` + kSline();
+  }
+  $('#kBody').innerHTML = body; $('#kBar').innerHTML = bar;
+  window.scrollTo(0, 0);
+}
+function kSline(){
+  return `<div class="sline"><span>正解 <b>${kg.right}</b> / ${kg.i + 1}</span><button class="q prev" type="button" data-kback ${kg.step > 2 ? '' : 'disabled'}>◂ 解説に戻る</button><button class="q" type="button" data-kquit>中断</button></div>`;
+}
+function tbLinks(q){
+  const its = (q.tb || []).map(byId).filter(Boolean).slice(0, 6);
+  const pg = tbPart(q);
+  if (!its.length && !pg) return '';
+  return `<div class="kbook"><h4>教科書で確かめる</h4>${pg ? `<div class="pgs">${esc(pg)}</div>` : ''}${its.map(it => `・${filledHTML(it, 'a', false)} <span class="pgs">p.${it.p}</span>`).join('<br>')}</div>`;
+}
+function kStep2(q){
+  const res = kg.ok ? '<div class="kres ok">○ 正解</div>' : '<div class="kres ng">× 不正解</div>';
+  const your = (!kg.ok && kg.pick != null) ? `<div class="kyour">あなたの答え：${esc(kg.pick)}</div>` : '';
+  let chs = '';
+  if (q.ch && q.ty !== 'order'){
+    const cs = kChoices(q);
+    chs = `<div class="kchoices mini${cs.length === 2 ? ' two' : ''}" style="margin-top:10px">${cs.map((c, j) => `<button class="kch ${c === q.a ? 'right' : (c === kg.pick ? 'wrong' : 'dim')}" type="button" disabled><b>${j + 1}</b><span>${esc(c)}</span></button>`).join('')}</div>`;
+  }
+  return `${res}<div class="kans"><small>答え</small>${esc(q.a)}</div>${your}
+    <div class="dsent" style="white-space:pre-wrap">${esc(q.q)}</div>${chs}
+    <div class="dbox"><h4>解説</h4>${esc(q.e)}</div>
+    ${tbLinks(q)}
+    <div class="smeta"><span>${esc(unitName(q.u))}</span><span>${TYPE[q.ty]}</span><span>頻度 ${FREQ[q.f]}</span><span>難しさ ${'●'.repeat(q.d)}${'○'.repeat(3 - q.d)}</span><span>${esc(q.src.split(' / ')[0])}</span></div>`;
+}
+function kStep3(q){
+  const k = q.kk;
+  return `<div class="kcard">
+    <div class="kh"><span class="yr">${esc(examOf(q) || yearOf(q))}</span><h3>${esc(k.title)}</h3></div>
+    <div class="kq" style="font-size:12.5px;color:var(--ink2);margin:6px 0 0;font-weight:500">${esc(q.src.split(' / ')[0])}</div>
+    <div class="ksec"><h4><i>1</i>どんな問題だったか</h4>${esc(k.gaiyou)}</div>
+    <div class="ksec"><h4><i>2</i>必要な知識</h4>${esc(k.hitsuyou)}</div>
+    <div class="ksec how"><h4><i>3</i>こう解く</h4>${esc(k.tokikata)}</div>
+    <div class="ksec ans"><h4><i>4</i>正解と解説</h4>${esc(k.seikai)}</div>
+  </div>${kImgs(q, false)}`;
+}
+function kAnswer(ok, pick){
+  const q = kg.list[kg.i];
+  kg.ok = ok; kg.pick = pick; kg.step = 2;
+  if (ok) kg.right++; else kg.rec.push(q.id);
+  kRecord(q, ok);
+  if (!ok) buzz();
+  kRender();
+}
+function kNext(){
+  const q = kg.list[kg.i];
+  if (kg.step === 2 && KS.card && q.kk){ kg.step = 3; kRender(); return; }
+  kg.i++; kg.step = 1; kg.pick = null; kg.ok = null; kg.shown = false; kg.order = null;
+  if (kg.i >= kg.list.length) return kFinish();
+  kRender();
+}
+$('#sKPlay').addEventListener('click', e => {
+  if (!kg) return;
+  const q = kg.list[kg.i];
+  const p = e.target.closest('[data-pick]');
+  if (p && !p.disabled && kg.step === 1){ const c = kChoices(q)[+p.dataset.pick]; return kAnswer(c === q.a, c); }
+  if (e.target.closest('[data-kshow]')){ kg.shown = true; return kRender(); }
+  const s = e.target.closest('[data-self]'); if (s) return kAnswer(s.dataset.self === '1', null);
+  if (e.target.closest('[data-knext]')) return kNext();
+  if (e.target.closest('[data-kback]')){ kg.step = 2; return kRender(); }
+  if (e.target.closest('[data-kquit]')) return kBackStart();
+});
+function kFinish(){
+  const n = kg.list.length, pct = n ? Math.round(kg.right / n * 100) : 0;
+  const ranks = [[95,'S','完璧。この分野の過去問はもう怖くない。'],[85,'A','よくできています。間違えた問題を明日の復習で確実に。'],[70,'B','あと少し。間違えた問題だけをもう一度。'],[50,'C','知識の穴があります。解説と教科書のページを見直そう。'],[0,'D','まずは解説と過去問カードを読みこむところから。']];
+  const r = ranks.find(x => pct >= x[0]);
+  $('#kLetter').textContent = r[1]; $('#kMsg').textContent = r[2];
+  const st = $('#kStamp'); st.classList.remove('pop'); void st.offsetWidth; st.classList.add('pop');
+  $('#kr1').textContent = pct + '%'; $('#kr2').textContent = kg.right; $('#kr3').textContent = n;
+  $('#kRevNote').textContent = kg.rec.length ? `${kg.rec.length}問。明日の復習に入りました` : '';
+  $('#kRev').innerHTML = kg.rec.length ? kg.rec.map(id => { const q = kById(id); return `<div class="ritem"><div>${esc(q.q.split('\n')[0])}<br><b class="a" style="color:var(--red)">${esc(q.a)}</b></div><div class="why">${esc(examOf(q))}</div></div>`; }).join('')
+    : '<div class="ritem"><div>全問正解。次は別の分野や「頻出だけ」の全問に挑戦しよう。</div></div>';
+  $('#kRetryNg').classList.toggle('hidden', !kg.rec.length);
+  show('kresult');
+}
+function kBackStart(){ show('kstart'); renderKStart(); }
+$('#kStartBtn').addEventListener('click', () => kStart());
+$('#kRetry').addEventListener('click', () => kStart(kg && kg.src ? kg.src : null));
+$('#kRetryNg').addEventListener('click', () => { if (kg && kg.rec.length) kStart(kg.rec.map(kById)); });
+$('#kBack').addEventListener('click', kBackStart);
+
+/* ----- 一覧 ----- */
+const KL = {u:'all', q:'', sheet:false, open:new Set()};
+function openKList(){ KL.open = new Set(); show('klist'); renderKList(); }
+function renderKList(){
+  const s = KL.q.trim();
+  const list = KI.filter(q => (KL.u === 'all' || q.u === KL.u) && (!s || (q.q + q.a + q.e + q.src + (q.kk ? q.kk.title + q.kk.gaiyou : '')).includes(s)));
+  $('#kLDesc').textContent = `${KI.length}問のうち${list.length}問を表示。行を押すと解説と過去問の要点が開きます。`;
+  $('#kLUnits').innerHTML = `<button data-u="all" class="${KL.u === 'all' ? 'on' : ''}">すべて</button>` + KD.units.filter(u => KI.some(q => q.u === u.id)).map(u => `<button data-u="${esc(u.id)}" class="${KL.u === u.id ? 'on' : ''}">${esc(u.name)}</button>`).join('');
+  $('#kLBody').classList.toggle('ksheet', KL.sheet);
+  $('#kLSheet').classList.toggle('on', KL.sheet); $('#kLSheet').textContent = KL.sheet ? '赤シートを外す' : '赤シートをかける';
+  $('#kLBody').innerHTML = list.map(q => `<div class="kli${KL.open.has(q.id) ? ' open' : ''}" data-id="${esc(q.id)}">
+    <div class="top"><span class="tag ktype">${TYPE[q.ty]}</span><span>${esc(unitName(q.u))}</span><span class="kfreq">${'★'.repeat(q.f)}</span><span>${esc(examOf(q))}</span>${kWeak(q) ? '<span style="color:var(--red);font-weight:900">× 前回不正解</span>' : ''}</div>
+    <div class="qt" style="white-space:pre-wrap">${esc(q.q)}</div><div class="an">${esc(q.a)}</div>
+    <div class="ex"><div><b>解説</b>　${esc(q.e)}</div>${q.kk ? `<div><b>過去問</b>　${esc(q.kk.title)}：${esc(q.kk.gaiyou)}</div><div><b>こう解く</b>　${esc(q.kk.tokikata)}</div>` : ''}<div><b>出典</b>　${esc(q.src)}</div></div></div>`).join('') || '<p>見つかりませんでした。</p>';
+}
+$('#kLBody').addEventListener('click', e => { const r = e.target.closest('.kli'); if (!r) return; const id = r.dataset.id; KL.open.has(id) ? KL.open.delete(id) : KL.open.add(id); r.classList.toggle('open'); });
+$('#kLUnits').addEventListener('click', e => { const b = e.target.closest('button[data-u]'); if (!b) return; KL.u = b.dataset.u; renderKList(); });
+$('#kLSearch').addEventListener('input', e => { KL.q = e.target.value; renderKList(); });
+$('#kLSheet').addEventListener('click', () => { KL.sheet = !KL.sheet; renderKList(); });
+$('#kLBack').addEventListener('click', kBackStart);
+
+/* ----- キー操作 ----- */
+function ktKey(e, isSpace, isEnter){
+  if (screen === 'kstart'){
+    if ((isSpace || isEnter) && !$('#kStartBtn').disabled && !(e.target && e.target.closest && e.target.closest('button,input'))){ e.preventDefault(); kStart(); }
+    return;
+  }
+  if (screen === 'klist'){ if (e.key === 'Escape') kBackStart(); return; }
+  if (screen === 'kresult'){
+    if (isSpace || isEnter){ e.preventDefault(); kStart(kg && kg.src ? kg.src : null); }
+    else if (e.key === 'Escape') kBackStart();
+    else if ((e.key === 'r' || e.key === 'R') && kg && kg.rec.length) kStart(kg.rec.map(kById));
+    return;
+  }
+  if (screen !== 'kplay' || !kg) return;
+  if (e.key === 'Escape') return kBackStart();
+  const q = kg.list[kg.i];
+  if (kg.step === 1){
+    if (q.ch && q.ty !== 'order'){
+      const n = +e.key; const cs = kChoices(q);
+      if (n >= 1 && n <= cs.length){ e.preventDefault(); kAnswer(cs[n - 1] === q.a, cs[n - 1]); }
+    } else if (!kg.shown){ if (isSpace || isEnter){ e.preventDefault(); kg.shown = true; kRender(); } }
+    else if (e.key === '1' || e.key === 'ArrowLeft'){ e.preventDefault(); kAnswer(true, null); }
+    else if (e.key === '2' || e.key === 'ArrowRight'){ e.preventDefault(); kAnswer(false, null); }
+    return;
+  }
+  if (isSpace || isEnter){ e.preventDefault(); kNext(); }
+}
+document.addEventListener('keydown', e => {
+  if (!$('#kZoom').classList.contains('hidden')){ if (e.key === 'Escape') kZoomClose(); e.stopImmediatePropagation(); }
+}, true);
+
+
+/* ========== 英単語（単語帳：タップでめくる・スワイプで仕分け） ========== */
+const EI = (EDATA && EDATA.items) || [];
+const EUNITS = (EDATA && EDATA.units) || [];
+const eById = id => EI.find(w => w.id === id);
+let ES = {units: EUNITS.slice(0, 3), dir: 'fwd', num: '20', due: false, weak: false, say: true};
+try { Object.assign(ES, JSON.parse(store.get('en-dojo-settings') || '{}') || {}); } catch(e){}
+ES.units = (ES.units || []).filter(u => EUNITS.includes(u));
+if (!ES.units.length) ES.units = EUNITS.slice(0, 3);
+const saveES = () => store.set('en-dojo-settings', JSON.stringify(ES));
+let ER = {};
+try { ER = JSON.parse(store.get('en-dojo-srs') || '{}') || {}; } catch(e){}
+const saveER = () => store.set('en-dojo-srs', JSON.stringify(ER));
+/* 前の「共テ暗記」で英単語を学習していたら、その記録を引き継ぐ（1回だけ） */
+(function(){
+  if (store.get('en-dojo-migrated')) return;
+  try {
+    const old = JSON.parse(store.get('kyote-anki-v1') || 'null');
+    if (old && old.p) for (const [id, p] of Object.entries(old.p)) {
+      if (!/^eng-/.test(id) || ER[id]) continue;
+      const [y, m, d] = String(p.due || '').split('-').map(Number);
+      const due = y ? Math.floor(Date.UTC(y, m - 1, d) / 864e5) : today();
+      ER[id] = {st: Math.max(0, Math.min((p.lv ?? -1) + 1, GAP.length - 1)), due, ok: p.c || 0, ng: (p.n || 0) - (p.c || 0), last: p.last ?? null};
+    }
+    saveER();
+  } catch(e){}
+  store.set('en-dojo-migrated', '1');
+})();
+const eDue = w => { const r = ER[w.id]; return !!r && r.due <= today(); };
+const eWeak = w => { const r = ER[w.id]; return !!r && r.last === 0; };
+function eRecord(w, ok){
+  const r = ER[w.id] || {st:0, due:0, ok:0, ng:0, last:null};
+  if (ok){ r.ok++; r.st = Math.min(r.st + 1, GAP.length - 1); r.due = today() + GAP[r.st]; r.last = 1; }
+  else { r.ng++; r.st = 0; r.due = today() + 1; r.last = 0; }
+  ER[w.id] = r; saveER();
+}
+const eBase = () => EI.filter(w => ES.units.includes(w.unit));
+function ePool(){
+  const base = eBase().filter(w => (!ES.due || eDue(w)) && (!ES.weak || eWeak(w)));
+  // 復習の日が来た単語 → まだ出していない単語（頻度の高い順）→ そのほか
+  const due = base.filter(eDue).sort((a, b) => ER[a.id].due - ER[b.id].due);
+  const nw = shuffle(base.filter(w => !ER[w.id])).sort((a, b) => b.frequency - a.frequency);
+  const rest = shuffle(base.filter(w => ER[w.id] && !eDue(w)));
+  const all = [...due, ...nw, ...rest];
+  return shuffle(ES.num === 'all' ? all : all.slice(0, +ES.num));
+}
+function renderEStart(){
+  const cnt = u => EI.filter(w => w.unit === u).length;
+  const done = u => EI.filter(w => w.unit === u && ER[w.id] && ER[w.id].last === 1).length;
+  $('#eUnits').innerHTML = EUNITS.map(u => `<button type="button" class="${ES.units.includes(u) ? 'on' : ''}" data-eunit="${esc(u)}">${esc(u)}<span class="n">${done(u)}/${cnt(u)}</span></button>`).join('');
+  document.querySelectorAll('[data-egroup]').forEach(g => g.querySelectorAll('button').forEach(b => b.classList.toggle('on', ES[g.dataset.egroup] === b.dataset.v)));
+  $('#eDue').checked = ES.due; $('#eWeak').checked = ES.weak; $('#eSay').checked = ES.say;
+  const base = eBase();
+  $('#eDueNote').textContent = `（${base.filter(eDue).length}語）`;
+  $('#eWeakNote').textContent = `（${base.filter(eWeak).length}語）`;
+  const n = base.filter(w => (!ES.due || eDue(w)) && (!ES.weak || eWeak(w))).length;
+  const k = ES.num === 'all' ? n : Math.min(n, +ES.num);
+  $('#eCount').textContent = EI.length ? `${base.length}語のうち ${k}枚を出します（今日の復習 ${EI.filter(eDue).length}語）` : '英単語のデータを読み込めませんでした';
+  $('#eStartBtn').disabled = !k;
+}
+$('#eUnits').addEventListener('click', e => {
+  const b = e.target.closest('[data-eunit]'); if (!b) return;
+  const u = b.dataset.eunit;
+  ES.units = ES.units.includes(u) ? ES.units.filter(x => x !== u) : EUNITS.filter(x => x === u || ES.units.includes(x));
+  saveES(); renderEStart();
+});
+document.querySelectorAll('[data-egroup]').forEach(g => g.addEventListener('click', e => {
+  const b = e.target.closest('button[data-v]'); if (!b) return;
+  ES[g.dataset.egroup] = b.dataset.v; saveES(); renderEStart();
+}));
+[['#eDue', 'due'], ['#eWeak', 'weak'], ['#eSay', 'say']].forEach(([id, k]) => $(id).addEventListener('change', e => { ES[k] = e.target.checked; saveES(); renderEStart(); }));
+function eStart(){ const list = ePool(); if (list.length) startCards(list, false, true); }
+$('#eStartBtn').addEventListener('click', eStart);
+
+/* 発音の読み上げ（端末の音声合成） */
+const canSay = 'speechSynthesis' in window;
+function say(text){
+  if (!canSay || !text) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = 0.9;
+  const vs = speechSynthesis.getVoices();
+  const v = vs.find(v => /^en[-_]US/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang));
+  if (v) u.voice = v;
+  speechSynthesis.speak(u);
+}
+const sayBtn = (t, label) => canSay ? `<button class="say" type="button" data-say="${esc(t)}" aria-label="${esc(label)}">🔊</button>` : '';
+document.addEventListener('click', e => { const b = e.target.closest('[data-say]'); if (b){ e.stopPropagation(); say(b.dataset.say); } }, true);
+let eSaid = '';
+function eCardFill(w, flipped){
+  const rev = ES.dir === 'rev';
+  const st = ER[w.id], tag = !st ? '新しい単語' : st.last === 0 ? '前回まだ' : '復習';
+  $('#fMeta').innerHTML = `<span class="tag D">${'★'.repeat(w.frequency)}</span><span>${esc(w.unit)}</span><span>${tag}</span>${w.systan ? `<span>システム英単語 ${esc(w.systan)}番</span>` : ''}`;
+  const word = `<div class="ewrap"><span class="ew${w.question.length > 12 ? ' long' : ''}" lang="en">${esc(w.question)}</span>${sayBtn(w.question, '発音を聞く')}</div>`;
+  if (!flipped){
+    $('#fBody').innerHTML = rev
+      ? `<div><div class="ejp">${esc(w.answer)}</div><div class="ehint">英語で言えたら、タップしてめくる</div></div>`
+      : `<div>${word}<div class="ehint">意味を言えたら、タップしてめくる</div></div>`;
+  } else {
+    $('#fBody').innerHTML = `<div>${word}${w.pronunciation ? `<div class="epron">${esc(w.pronunciation)}</div>` : ''}
+      <div class="emean">${esc(w.answer)}</div>
+      ${w.example ? `<div class="eeg"><p lang="en">${esc(w.example)} ${sayBtn(w.example, '例文を聞く')}</p>${w.example_ja ? `<p>${esc(w.example_ja)}</p>` : ''}</div>` : ''}
+      ${w.explanation ? `<div class="eex">${esc(w.explanation)}</div>` : ''}
+      ${w.source ? `<div class="esrc">${esc(w.source)}</div>` : ''}
+      <div class="ehint">左へはらう＝覚えた　右へはらう＝まだ</div></div>`;
+  }
+  // 英語が初めて見えたときに読み上げる
+  const key = w.id + (flipped ? 'b' : 'f');
+  if (ES.say && !peeking() && eSaid !== key && (rev ? flipped : !flipped)){ eSaid = key; say(w.question); }
+}
+
+/* ========== 開始 ========== */
+setMode(MODE);
+
+}
+unlock().then(main).catch(e => { const p = document.querySelector('#sStart'); if (p) p.insertAdjacentHTML('afterbegin', '<p style="color:#DE2A1F;font-weight:700">問題データを読み込めませんでした。ページを再読み込みしてください。</p>'); console.error(e); });
+
+</script>
 </body>
 </html>
