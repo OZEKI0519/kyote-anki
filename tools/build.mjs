@@ -1,6 +1,6 @@
 // 非公開の元データ（問題・画像のJSON）を暗号化して enc/ に書き出し、index.html をコピーする。
 // 使い方: KYOTE_PW='パスワード' node tools/build.mjs <元データのフォルダ>
-//   元データのフォルダ: index.html と data/（geo.json, kyote.json, en.json, kkp/*.json）
+//   元データのフォルダ: index.html と data/（geo.json, kyote.json, en.json, kkp/*.json, audio/*.part＝音声を分割したもの）
 // 元データはこのリポジトリに入れない（公開されるため）。
 import {webcrypto as crypto} from 'node:crypto';
 import fs from 'node:fs';
@@ -45,11 +45,11 @@ const key = await derive(salt);
 fs.mkdirSync(encDir, {recursive: true});
 const files = [], macs = {}, keep = new Set(['meta.json']);
 let changed = 0;
-(function walk(d) { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); fs.statSync(p).isDirectory() ? walk(p) : f.endsWith('.json') && files.push(p); } })(path.join(src, 'data'));
+(function walk(d) { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); fs.statSync(p).isDirectory() ? walk(p) : /\.(json|part)$/.test(f) && files.push(p); } })(path.join(src, 'data'));
 for (const f of files.sort()) {
-  const rel = path.relative(path.join(src, 'data'), f).split(path.sep).join('_').replace(/\.json$/, '');
+  const rel = path.relative(path.join(src, 'data'), f).split(path.sep).join('_').replace(/\.(json|part)$/, '');
   const bytes = fs.readFileSync(f);
-  JSON.parse(bytes.toString('utf8'));   // 壊れたJSONを入れない
+  if (f.endsWith('.json')) JSON.parse(bytes.toString('utf8'));   // 壊れたJSONを入れない
   const out = path.join(encDir, rel + '.bin'); keep.add(rel + '.bin');
   macs[rel] = await mac(bytes);
   if (oldMac[rel] === macs[rel] && fs.existsSync(out)) continue;
