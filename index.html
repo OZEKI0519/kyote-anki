@@ -462,6 +462,10 @@ body[data-mode=en] #fcard,body[data-mode=sys] #fcard{background:#FFFEF3}
 .lsrow input[type=number]{width:96px;font-size:18px;font-weight:700;padding:8px 10px;border:2px solid var(--line);border-radius:10px;font-family:inherit}
 .lsrate input[type=range]{flex:1 1 140px;max-width:420px;accent-color:#C99A00;height:32px}
 .lsrate output{font-family:var(--display);font-size:20px;min-width:72px}
+.seg[data-ls=src] small{display:block;font-weight:500}
+.lsgo{padding:10px 18px;font-size:16px}
+.lssave{border:2px dashed #C99A00;border-radius:12px;padding:12px;margin:8px 0 12px;background:var(--en-l)}
+.lssave p{margin:8px 0 0;font-size:13.5px;line-height:1.6}
 .lsnote{font-size:12px;color:var(--ink3);margin:-4px 0 8px}
 .lsbar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:12px}.lsbar i{display:block;height:100%;background:var(--en);width:0}
 
@@ -805,15 +809,18 @@ body[data-sub=info][data-mode=geo]{--c:var(--geo)}
 <!-- シス単：聞き流し -->
 <section class="page plain hidden" id="sListen">
   <div class="lhead">
-    <div><h2>システム英単語 音声</h2><p>英単語→日本語の意味の順に、番号どおり読み上げます。英語は1回ずつ読みます。音声は端末の読み上げ機能を使います。</p></div>
+    <div><h2>システム英単語 音声</h2><p id="lsDesc"></p></div>
   </div>
-  <div class="lsrow"><span>番号</span><input type="number" id="lsFrom" min="1" max="2027" inputmode="numeric"> 〜 <input type="number" id="lsTo" min="1" max="2027" inputmode="numeric"> 番</div>
-  <div class="lsrow"><span>読み上げ</span>
+  <div class="lsrow"><div class="seg" data-ls="src" style="flex:1 1 360px"><button data-v="rec">続けて聞く<small>電車・圏外でも</small></button><button data-v="tts">例文つき<small>端末の読み上げ</small></button></div></div>
+  <div class="lsrow" id="lsRecRow"><input type="number" id="lsJump" min="1" max="2027" inputmode="numeric" aria-label="再生を始める番号"> 番<button type="button" class="btn lsgo" id="lsGo">ここから再生</button></div>
+  <div class="lsrow lstts"><span>番号</span><input type="number" id="lsFrom" min="1" max="2027" inputmode="numeric"> 〜 <input type="number" id="lsTo" min="1" max="2027" inputmode="numeric"> 番</div>
+  <div class="lsrow lstts"><span>読み上げ</span>
     <div class="seg" data-ls="mode" style="flex:1 1 360px"><button data-v="ej">英→日</button><button data-v="eje">英→日→例文</button><button data-v="e">英語だけ</button></div></div>
   <div class="lsrow lsrate"><span>速さ</span>
     <input type="range" id="lsRate" min="0.5" max="3" step="0.25" aria-label="読み上げの速さ">
     <output id="lsRateV" for="lsRate"></output></div>
   <div class="lsnote">0.5倍〜3.0倍（0.25刻み）。左へ動かすとゆっくり、右へ動かすと速くなります。</div>
+  <div class="lssave" id="lsSave"><button type="button" class="btn" id="lsSaveBtn">音声を保存する</button><p id="lsSaveMsg" role="status"></p></div>
   <div class="lsbox">
     <div class="lsnow" id="lsNow"></div>
     <div class="lsbar"><i id="lsBar"></i></div>
@@ -2459,7 +2466,7 @@ $('#eLBack').addEventListener('click', () => backToStart());
 $('#eLPlay').addEventListener('click', () => { const arr = eListItems(); if (arr.length) startCards(eOrderList(arr), false, true); });
 
 /* ========== シス単の聞き流し ========== */
-const LS = {from: 1, to: 100, mode: 'ej', rate: 1, at: 1};
+const LS = {from: 1, to: 100, mode: 'ej', rate: 1, at: 1, src: 'rec', recAt: 1};
 try { Object.assign(LS, JSON.parse(store.get('sys-listen') || '{}') || {}); } catch(e){}
 const lsRateFix = r => Math.min(3, Math.max(0.5, Math.round((+r || 1) * 4) / 4));
 LS.rate = lsRateFix(LS.rate); delete LS.rep;
@@ -2470,9 +2477,85 @@ function renderListen(){
   $('#lsFrom').value = LS.from; $('#lsTo').value = LS.to;
   $('#lsRate').value = LS.rate; $('#lsRateV').textContent = LS.rate.toFixed(2) + '倍';
   document.querySelectorAll('[data-ls]').forEach(g => g.querySelectorAll('button').forEach(b => b.classList.toggle('on', String(LS[g.dataset.ls]) === b.dataset.v)));
+  const rec = LS.src === 'rec';
+  document.querySelectorAll('.lstts').forEach(e => e.classList.toggle('hidden', rec));
+  $('#lsRecRow').classList.toggle('hidden', !rec);
+  $('#lsSave').classList.toggle('hidden', !rec || !!RA.el);
+  if (rec) $('#lsJump').value = LS.recAt;
+  $('#lsDesc').textContent = rec
+    ? '1〜2027番をひと続きの音声で流します（英単語→日本語の意味）。番号を入れると、そこから始まります。一度保存すれば、圏外でも、画面を消しても聞けます。'
+    : '英単語→日本語の意味→例文の順に、端末の読み上げ機能で読みます。画面をつけたまま使ってください。';
   lsShow();
 }
+/* ----- ひと続きの録音音声：暗号化した音声を端末に保存し、audio 要素で流す（画面を消しても続く） ----- */
+const RA = {el: null, idx: null, meta: null, busy: false};
+const AUDIO_CACHE = 'kyote-audio';
+const recPath = i => `enc/audio_sys_${RA.meta.v}_${i}.bin`;
+async function recPart(i, saveOnly){
+  const url = ENC_TXT ? recPath(i).replace(/\.bin$/, '.b64.txt') : recPath(i);
+  let c = null, r = null;
+  try { c = await caches.open(AUDIO_CACHE); r = await c.match(url); } catch(e){ c = null; }
+  if (!r){
+    if (saveOnly) return null;
+    r = await fetch(url); if (!r.ok) throw new Error(url + ' ' + r.status);
+    if (c) try { await c.put(url, r.clone()); } catch(e){ RA.nosave = true; }
+    if (!c) RA.nosave = true;
+  }
+  return decryptBuf(CRYPTO_KEY, ENC_TXT ? b64d((await r.text()).trim()) : await r.arrayBuffer());
+}
+async function recLoad(savedOnly){
+  if (RA.el || RA.busy) return !!RA.el;
+  RA.busy = true; const msg = $('#lsSaveMsg'); $('#lsSaveBtn').disabled = true;
+  try {
+    RA.meta = RA.meta || await getData('data/sysaudio.json'); RA.idx = RA.meta.idx;
+    if (!savedOnly) msg.textContent = `保存しています…（0 / ${RA.meta.parts}）`;
+    const buf = [];
+    for (let i = 1; i <= RA.meta.parts; i++){
+      const b = await recPart(i, savedOnly);
+      if (!b){ msg.textContent = `約${RA.meta.mb}MBあります。Wi-Fiのあるところで${ENC_TXT ? '読み込んでください。この版（claude.ai）は圏外では使えません。' : '一度だけ保存してください。'}`; return false; }
+      buf.push(b); if (!savedOnly) msg.textContent = `保存しています…（${i} / ${RA.meta.parts}）`;
+    }
+    try { const c = await caches.open(AUDIO_CACHE); for (const q of await c.keys()) if (!q.url.includes(`audio_sys_${RA.meta.v}_`)) await c.delete(q); } catch(e){}
+    try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch(e){}
+    const el = new Audio(); el.preload = 'auto'; el.src = URL.createObjectURL(new Blob(buf, {type: 'audio/mpeg'}));
+    await new Promise((ok, ng) => { el.onloadedmetadata = ok; el.onerror = () => ng(new Error('audio')); el.load(); });
+    el.onerror = null; RA.el = el; recBind(el); el.currentTime = RA.idx[LS.recAt - 1] || 0;
+    return true;
+  } catch(e){ console.warn(e); msg.textContent = '音声を読み込めませんでした。電波のよいところで、もう一度押してください。'; return false; }
+  finally { RA.busy = false; $('#lsSaveBtn').disabled = false; if (screen === 'listen') renderListen(); }
+}
+/* 今の再生位置が何番の単語か（二分探索） */
+function recNo(t){ let a = 0, b = RA.idx.length - 1; while (a < b){ const m = (a + b + 1) >> 1; RA.idx[m] <= t + 0.05 ? a = m : b = m - 1; } return a + 1; }
+function recBind(el){
+  const upd = () => { const n = recNo(el.currentTime); if (n !== LS.recAt){ LS.recAt = n; saveLS(); if (document.activeElement !== $('#lsJump')) $('#lsJump').value = n; if (screen === 'listen') lsShow(); recInfo(); } };
+  el.addEventListener('timeupdate', upd); el.addEventListener('seeked', upd);
+  for (const ev of ['play', 'pause', 'ended']) el.addEventListener(ev, () => { if (screen === 'listen') lsShow(); if ('mediaSession' in navigator) navigator.mediaSession.playbackState = el.paused ? 'paused' : 'playing'; });
+  if ('mediaSession' in navigator){
+    const on = (k, f) => { try { navigator.mediaSession.setActionHandler(k, f); } catch(e){} };
+    on('play', () => recPlay()); on('pause', () => el.pause()); on('previoustrack', () => recGo(LS.recAt - 1)); on('nexttrack', () => recGo(LS.recAt + 1));
+  }
+  recInfo();
+}
+function recInfo(){
+  if (!('mediaSession' in navigator) || !window.MediaMetadata) return;
+  const w = DECKS.sys.items[LS.recAt - 1];
+  try { navigator.mediaSession.metadata = new MediaMetadata({title: `${w.n}. ${w.w}`, artist: w.m, album: 'システム英単語'}); } catch(e){}
+}
+function recPlay(){ const el = RA.el; el.playbackRate = el.defaultPlaybackRate = LS.rate; if (el.ended) recGo(1); return el.play().catch(e => console.warn(e)); }
+function recGo(n){ n = Math.min(RA.idx.length, Math.max(1, n)); LS.recAt = n; saveLS(); RA.el.currentTime = RA.idx[n - 1]; $('#lsJump').value = n; recInfo(); lsShow(); }
+function recJump(){
+  const n = Math.min(2027, Math.max(1, parseInt($('#lsJump').value, 10) || 1));
+  LS.recAt = n; saveLS(); $('#lsJump').value = n; $('#lsJump').blur();
+  if (RA.el){ recGo(n); recPlay(); } else { lsShow(); $('#lsSaveMsg').textContent = '先に「音声を保存する」を押してください。'; }
+}
+function recShow(){
+  const w = DECKS.sys.items[LS.recAt - 1];
+  $('#lsPlay').textContent = RA.el && !RA.el.paused ? '❚❚ 一時停止' : '▶ 再生';
+  $('#lsNow').innerHTML = `<div class="lno">${w.n}番 <small style="font-family:var(--jp);font-size:13px">（全2027語）</small></div><div class="lw" lang="en">${esc(w.w)}</div><div class="lm">${fmtMean(w.m)}</div>${w.p ? `<div class="epron">${esc(w.p)}</div>` : ''}`;
+  $('#lsBar').style.width = `${w.n / 2027 * 100}%`;
+}
 function lsShow(){
+  if (LS.src === 'rec') return recShow();
   const list = lp ? lp.list : lsList();
   const i = lp ? lp.i : Math.max(0, list.findIndex(w => w.n >= LS.at));
   const w = list[i] || list[0];
@@ -2481,7 +2564,7 @@ function lsShow(){
     : '<div class="lm">番号の範囲を確かめてください（1〜2027）</div>';
   $('#lsBar').style.width = list.length ? `${(i + 1) / list.length * 100}%` : '0';
 }
-function openListen(){ show('listen'); renderListen(); }
+function openListen(){ show('listen'); renderListen(); if (LS.src === 'rec' && !RA.el) recLoad(true); }
 function lsSpeakWord(){
   if (!lp || !lp.playing) return;
   if (lp.i >= lp.list.length){ lsStop(); return; }
@@ -2502,6 +2585,7 @@ function lsSpeakWord(){
   }, 500);
 }
 async function lsPlay(){
+  if (LS.src === 'rec'){ if (!RA.el){ $('#lsSaveMsg').textContent = '先に「音声を保存する」を押してください。'; return; } return RA.el.paused ? recPlay() : RA.el.pause(); }
   if (!canSay){ $('#lsNow').innerHTML = '<div class="lm">この端末では読み上げが使えません</div>'; return; }
   if (lp && lp.playing){ lp.playing = false; lp.tok++; speechSynthesis.cancel(); lsShow(); return; }
   if (!lp){ const list = lsList(); lp = {list, i: Math.max(0, list.findIndex(w => w.n >= LS.at)), playing: false, tok: 0}; }
@@ -2510,6 +2594,7 @@ async function lsPlay(){
   lsSpeakWord();
 }
 function lsStop(){
+  if (RA.el) RA.el.pause();
   if (lp){ lp.playing = false; lp.tok++; }
   if (canSay) speechSynthesis.cancel();
   if (wakeLock){ wakeLock.release().catch(() => {}); wakeLock = null; }
@@ -2518,6 +2603,7 @@ function lsStop(){
   if (screen === 'listen') lsShow();
 }
 function lsMove(d){
+  if (LS.src === 'rec'){ if (RA.el) recGo(LS.recAt + d); else { LS.recAt = Math.min(2027, Math.max(1, LS.recAt + d)); saveLS(); renderListen(); } return; }
   const list = lp ? lp.list : lsList();
   let i = lp ? lp.i : Math.max(0, list.findIndex(w => w.n >= LS.at));
   i = Math.min(list.length - 1, Math.max(0, i + d));
@@ -2526,6 +2612,9 @@ function lsMove(d){
 }
 $('#eListenBtn').addEventListener('click', () => setMode('listen'));
 $('#lsPlay').addEventListener('click', lsPlay);
+$('#lsSaveBtn').addEventListener('click', () => recLoad(false));
+$('#lsGo').addEventListener('click', recJump);
+$('#lsJump').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); recJump(); } });
 $('#lsPrev').addEventListener('click', () => lsMove(-1));
 $('#lsNext').addEventListener('click', () => lsMove(1));
 ['#lsFrom', '#lsTo'].forEach(id => $(id).addEventListener('change', () => {
@@ -2533,11 +2622,12 @@ $('#lsNext').addEventListener('click', () => lsMove(1));
   const b = Math.min(2027, Math.max(a, parseInt($('#lsTo').value, 10) || a));
   LS.from = a; LS.to = b; LS.at = a; saveLS(); lsStop(); renderListen();
 }));
-$('#lsRate').addEventListener('input', e => { LS.rate = lsRateFix(e.target.value); $('#lsRateV').textContent = LS.rate.toFixed(2) + '倍'; saveLS(); });
+$('#lsRate').addEventListener('input', e => { LS.rate = lsRateFix(e.target.value); $('#lsRateV').textContent = LS.rate.toFixed(2) + '倍'; saveLS(); if (RA.el) RA.el.playbackRate = RA.el.defaultPlaybackRate = LS.rate; });
 // 再生中に速さを変えたら、今の単語を新しい速さで読み直す
 $('#lsRate').addEventListener('change', () => { if (lp && lp.playing){ lp.tok++; speechSynthesis.cancel(); setTimeout(lsSpeakWord, 150); } });
 document.querySelectorAll('[data-ls]').forEach(g => g.addEventListener('click', e => {
   const b = e.target.closest('button[data-v]'); if (!b) return;
+  if (g.dataset.ls === 'src' && LS.src !== b.dataset.v){ lsStop(); if (b.dataset.v === 'rec' && !RA.el) setTimeout(() => recLoad(true)); }
   LS[g.dataset.ls] = b.dataset.v; saveLS(); renderListen();
 }));
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && lp && lp.playing && 'wakeLock' in navigator) navigator.wakeLock.request('screen').then(w => { wakeLock = w; }).catch(() => {}); });
