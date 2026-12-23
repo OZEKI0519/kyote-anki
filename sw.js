@@ -1,5 +1,5 @@
 // オフライン対応：ネットから最新を取り、つながらないときは保存しておいたものを使う（データは暗号化されたまま保存）
-const CACHE = "kyote-dojo-v4";
+const CACHE = "kyote-dojo-v5";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png",
   "enc/meta.json", "enc/geo.bin", "enc/kyote.bin", "enc/en.bin", "enc/sys.bin"];
 self.addEventListener("install", e => {
