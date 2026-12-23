@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>共テ暗記道場</title>
-<meta name="claude:search" content="共通テスト対策の暗記アプリ。地理・情報Iの教科書と共テ過去問の一問一答と、共テ英単語・システム英単語のカードをスワイプで覚える。パスワードで開く、黄色と青のカード型の学習アプリ。">
+<meta name="claude:search" content="共通テスト対策の暗記アプリ。地理・情報Iの教科書と、地理・情報I・化学の共テ過去問の一問一答と、共テ英単語・システム英単語のカードをスワイプで覚える。パスワードで開く、黄色と青のカード型の学習アプリ。">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#1D6F8C">
 <link rel="manifest" href="manifest.webmanifest">
@@ -478,6 +478,8 @@ body[data-mode=kt]{--c:var(--kt)}
 .tab[data-s=kt][data-sub=geo]{background:#2C4A86}
 .tab[data-s=geo][data-sub=info]{background:#7A4FB0}
 .tab[data-s=kt][data-sub=info]{background:#54358A}
+.tab[data-s=kt][data-sub=chem]{background:#1F7A4D}
+body[data-sub=chem]{--geo:#1F7A4D;--kt:#1F7A4D}
 body[data-sub=info]{--geo:#7A4FB0;--kt:#54358A}
 body[data-sub=info][data-mode=geo]{--c:var(--geo)}
 .tab.on{opacity:1}
@@ -591,6 +593,7 @@ body[data-sub=info][data-mode=geo]{--c:var(--geo)}
   <button class="tab" data-s="kt" data-sub="geo"><span>地理</span><span>共通テスト</span><span>対策</span></button>
   <button class="tab" data-s="geo" data-sub="info"><span>情報I</span><span>教科書</span></button>
   <button class="tab" data-s="kt" data-sub="info"><span>情報I</span><span>共通テスト</span><span>対策</span></button>
+  <button class="tab" data-s="kt" data-sub="chem"><span>化学</span><span>共通テスト</span><span>対策</span></button>
   <button class="tab" data-s="en"><span>英単語</span><span>共通テスト</span><span>対策</span></button>
   <button class="tab" data-s="sys"><span>システム</span><span>英単語</span></button>
   <button class="tab" data-s="listen"><span>システム</span><span>英単語</span><span>音声</span></button>
@@ -1130,16 +1133,22 @@ const SUBS = {
     hero:'情報Iの太字を、指で覚える。', kTitle:'共テ情報I 4回分の「解くための知識」',
     kFreqNote:'そのテーマが共テ4回分（2025・2026年度の本試験と追再試験）のうち何回に出たか', t3:'3回以上', t2:'2回以上',
     kSub:'共テ情報I 過去問 一問一答', dkt:'この語が出た共テ',
-    find:'ことばで探す（例：公開鍵、標本化、p.16）', kFind:'ことばで探す（例：相関、2026、p.20）'}
+    find:'ことばで探す（例：公開鍵、標本化、p.16）', kFind:'ことばで探す（例：相関、2026、p.20）'},
+  chem: {name:'化学', kyote:'data/kyote_chem.json',
+    hero:'', kTitle:'共テ・センター化学20年分の「覚えて解く知識」',
+    kFreqNote:'そのテーマが過去問23回分（2007〜2026年度の本試験と、2024〜2026年度の追再試験）のうち何回に出たか', t3:'6回以上', t2:'3回以上',
+    kSub:'共テ・センター化学 一問一答', dkt:'',
+    find:'', kFind:'ことばで探す（例：両性、H2SO4、2025）'}
 };
 const SUBDATA = {geo:{book:DATA.geo, kd:KDATA}};
+const NOBOOK = {name:'', tree:[], items:[]};   // 教科書のない科目（共テ対策だけ）
 async function loadSub(k){
   if (!SUBDATA[k]){
-    const [b, q] = await Promise.all([getData(SUBS[k].book), getData(SUBS[k].kyote)]);
+    const [b, q] = await Promise.all([SUBS[k].book ? getData(SUBS[k].book) : {[k]:NOBOOK}, getData(SUBS[k].kyote)]);
     SUBDATA[k] = {book:b[k], kd:q};
   }
 }
-let SUB = store.get('dojo-sub') === 'info' ? 'info' : 'geo';
+let SUB = Object.hasOwn(SUBS, store.get('dojo-sub') || '') ? store.get('dojo-sub') : 'geo';
 if (SUB !== 'geo') try { await loadSub(SUB); } catch(e){ console.error(e); SUB = 'geo'; }
 let D0 = SUBDATA[SUB].book;
 const items = () => D0.items;
@@ -1953,6 +1962,7 @@ try { KR = JSON.parse(store.get(SUB + '-kt-stats') || '{}') || {}; } catch(e){}
 }
 loadKyote();
 let MODE = store.get('geo-dojo-mode') === 'kt' && KI.length ? 'kt' : ['en', 'sys', 'listen'].includes(store.get('geo-dojo-mode')) ? store.get('geo-dojo-mode') : 'geo';
+if (MODE === 'geo' && !SUBS[SUB].book) MODE = 'kt';
 const saveKS = () => store.set(SUB + '-kt-settings', JSON.stringify(KS));
 const saveKR = () => store.set(SUB + '-kt-stats', JSON.stringify(KR));
 const today = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 864e5); };
@@ -2023,6 +2033,7 @@ function renderKStart(){
   }).join('');
   document.querySelectorAll('.seg[data-kgroup]').forEach(seg => seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === String(KS[seg.dataset.kgroup]))));
   $('#kDue').checked = KS.due; $('#kWeak').checked = KS.weak; $('#kCard').checked = KS.card; $('#kImg').checked = KS.img !== false;
+  $('#kImg').closest('label').classList.toggle('hidden', !KI.some(q => q.img));
   const dueN = KI.filter(kDue).length, weakN = KI.filter(kWeak).length;
   $('#kDueNote').textContent = dueN ? `（今日 ${dueN}問）` : '（いまはありません）';
   $('#kWeakNote').textContent = weakN ? `（${weakN}問）` : '（まだありません）';
@@ -2207,9 +2218,10 @@ $('#kBack').addEventListener('click', kBackStart);
 /* ----- 一覧 ----- */
 const KL = {u:'all', q:'', sheet:false, open:new Set()};
 function openKList(){ KL.open = new Set(); show('klist'); renderKList(); }
+const searchKey = t => t.normalize('NFKC').replace(/−/g, '-').toLowerCase();   // 上付き・下付き・全角・大文字のちがいを無視して探す
 function renderKList(){
-  const s = KL.q.trim();
-  const list = KI.filter(q => (KL.u === 'all' || q.u === KL.u) && (!s || (q.q + q.a + q.e + q.src + (q.kk ? q.kk.title + q.kk.gaiyou : '')).includes(s)));
+  const s = searchKey(KL.q.trim());
+  const list = KI.filter(q => (KL.u === 'all' || q.u === KL.u) && (!s || searchKey(q.q + q.a + q.e + q.src + (q.kk ? q.kk.title + q.kk.gaiyou : '')).includes(s)));
   $('#kLDesc').textContent = `${KI.length}問のうち${list.length}問を表示。行を押すと解説と過去問の要点が開きます。赤シートをかけると答えが隠れ、押した行だけめくれます。`;
   $('#kLUnits').innerHTML = `<button data-u="all" class="${KL.u === 'all' ? 'on' : ''}">すべて</button>` + KD.units.filter(u => KI.some(q => q.u === u.id)).map(u => `<button data-u="${esc(u.id)}" class="${KL.u === u.id ? 'on' : ''}">${esc(u.name)}</button>`).join('');
   $('#kLBody').classList.toggle('ksheet', KL.sheet);
