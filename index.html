@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>共テ暗記道場</title>
-<meta name="claude:search" content="共通テスト対策の暗記アプリ。地理・情報Iの教科書と共テ過去問の一問一答と、共テ英単語・システム英単語のカードをスワイプで覚える。パスワードで開く、黄色と青のカード型の学習アプリ。">
+<meta name="claude:search" content="共通テスト対策の暗記アプリ。地理・情報Iの教科書と、地理・情報I・化学・国語の共テ過去問の一問一答と、共テ英単語・システム英単語のカードをスワイプで覚える。パスワードで開く、黄色と青のカード型の学習アプリ。">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#1D6F8C">
 <link rel="manifest" href="manifest.webmanifest">
@@ -478,6 +478,10 @@ body[data-mode=kt]{--c:var(--kt)}
 .tab[data-s=kt][data-sub=geo]{background:#2C4A86}
 .tab[data-s=geo][data-sub=info]{background:#7A4FB0}
 .tab[data-s=kt][data-sub=info]{background:#54358A}
+.tab[data-s=kt][data-sub=chem]{background:#1F7A4D}
+.tab[data-s=kt][data-sub=koku]{background:#9B3A5A}
+body[data-sub=koku]{--geo:#9B3A5A;--kt:#9B3A5A}
+body[data-sub=chem]{--geo:#1F7A4D;--kt:#1F7A4D}
 body[data-sub=info]{--geo:#7A4FB0;--kt:#54358A}
 body[data-sub=info][data-mode=geo]{--c:var(--geo)}
 .tab.on{opacity:1}
@@ -591,6 +595,8 @@ body[data-sub=info][data-mode=geo]{--c:var(--geo)}
   <button class="tab" data-s="kt" data-sub="geo"><span>地理</span><span>共通テスト</span><span>対策</span></button>
   <button class="tab" data-s="geo" data-sub="info"><span>情報I</span><span>教科書</span></button>
   <button class="tab" data-s="kt" data-sub="info"><span>情報I</span><span>共通テスト</span><span>対策</span></button>
+  <button class="tab" data-s="kt" data-sub="chem"><span>化学</span><span>共通テスト</span><span>対策</span></button>
+  <button class="tab" data-s="kt" data-sub="koku"><span>国語</span><span>共通テスト</span><span>対策</span></button>
   <button class="tab" data-s="en"><span>英単語</span><span>共通テスト</span><span>対策</span></button>
   <button class="tab" data-s="sys"><span>システム</span><span>英単語</span></button>
   <button class="tab" data-s="listen"><span>システム</span><span>英単語</span><span>音声</span></button>
@@ -1130,16 +1136,28 @@ const SUBS = {
     hero:'情報Iの太字を、指で覚える。', kTitle:'共テ情報I 4回分の「解くための知識」',
     kFreqNote:'そのテーマが共テ4回分（2025・2026年度の本試験と追再試験）のうち何回に出たか', t3:'3回以上', t2:'2回以上',
     kSub:'共テ情報I 過去問 一問一答', dkt:'この語が出た共テ',
-    find:'ことばで探す（例：公開鍵、標本化、p.16）', kFind:'ことばで探す（例：相関、2026、p.20）'}
+    find:'ことばで探す（例：公開鍵、標本化、p.16）', kFind:'ことばで探す（例：相関、2026、p.20）'},
+  chem: {name:'化学', kyote:'data/kyote_chem.json',
+    hero:'', kTitle:'共テ・センター化学20年分の「覚えて解く知識」',
+    kFreqNote:'そのテーマが過去問23回分（2007〜2026年度の本試験と、2024〜2026年度の追再試験）のうち何回に出たか', t3:'6回以上', t2:'3回以上',
+    kSub:'共テ・センター化学 一問一答', dkt:'',
+    find:'', kFind:'ことばで探す（例：両性、H2SO4、2025）'},
+  koku: {name:'国語', kyote:'data/kyote_koku.json',
+    hero:'', kTitle:'共テ・センター国語20年分の「覚えて解く知識」',
+    kFreqNote:'過去問23回分（2007〜2026年度の本試験と、2024〜2026年度の追再試験）での出方と、覚える大切さ', t3:'よく出る', t2:'時々出る', recall:true,
+    kLead:'古文単語・文法・漢文・現代文の語句を、4択でも一問一答（自分で答えを思い出す）でも確かめられます。',
+    kSub:'古文・漢文・現代文 一問一答', dkt:'',
+    find:'', kFind:'ことばで探す（例：いとほし、反語、2025）'}
 };
 const SUBDATA = {geo:{book:DATA.geo, kd:KDATA}};
+const NOBOOK = {name:'', tree:[], items:[]};   // 教科書のない科目（共テ対策だけ）
 async function loadSub(k){
   if (!SUBDATA[k]){
-    const [b, q] = await Promise.all([getData(SUBS[k].book), getData(SUBS[k].kyote)]);
+    const [b, q] = await Promise.all([SUBS[k].book ? getData(SUBS[k].book) : {[k]:NOBOOK}, getData(SUBS[k].kyote)]);
     SUBDATA[k] = {book:b[k], kd:q};
   }
 }
-let SUB = store.get('dojo-sub') === 'info' ? 'info' : 'geo';
+let SUB = Object.hasOwn(SUBS, store.get('dojo-sub') || '') ? store.get('dojo-sub') : 'geo';
 if (SUB !== 'geo') try { await loadSub(SUB); } catch(e){ console.error(e); SUB = 'geo'; }
 let D0 = SUBDATA[SUB].book;
 const items = () => D0.items;
@@ -1953,6 +1971,7 @@ try { KR = JSON.parse(store.get(SUB + '-kt-stats') || '{}') || {}; } catch(e){}
 }
 loadKyote();
 let MODE = store.get('geo-dojo-mode') === 'kt' && KI.length ? 'kt' : ['en', 'sys', 'listen'].includes(store.get('geo-dojo-mode')) ? store.get('geo-dojo-mode') : 'geo';
+if (MODE === 'geo' && !SUBS[SUB].book) MODE = 'kt';
 const saveKS = () => store.set(SUB + '-kt-settings', JSON.stringify(KS));
 const saveKR = () => store.set(SUB + '-kt-stats', JSON.stringify(KR));
 const today = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 864e5); };
@@ -1969,7 +1988,7 @@ const yearOf = q => (q.src.match(/^(\d{4})/) || [,''])[1];
 const examOf = q => { const m = q.src.match(/^(\d{4})\s*(本試験|追試験|追再試験)/); return m ? `${m[1]} ${m[2]}` : ''; };
 const unitName = id => (KD.units.find(u => u.id === id) || {}).name || id;
 const tbPart = q => (q.src.split(' / ')[1] || '').trim();
-const kindOk = (q, k) => k === 'all' || (k === 'qa' ? q.ty === 'qa' : q.ty !== 'qa' && q.ty !== 'order');
+const kindOk = (q, k) => k === 'all' || (k === 'qa' ? q.ty === 'qa' || (!!SUBS[SUB].recall && q.ty === 'choice4') : q.ty !== 'qa' && q.ty !== 'order');
 
 /* 科目を切り替える（データを読み、設定・成績・一覧の状態をその科目のものにする） */
 async function setSub(k){
@@ -2005,6 +2024,7 @@ function kPool(){
 let kUnitOpen = false;
 function renderKStart(){
   const T = SUBS[SUB];
+  const lead = $('#kTitle').nextElementSibling; lead.dataset.std ??= lead.textContent; lead.textContent = T.kLead || lead.dataset.std;
   $('#kTitle').textContent = T.kTitle; $('#kFreqNote').textContent = T.kFreqNote; $('#kT3').textContent = T.t3; $('#kT2').textContent = T.t2;
   const base = KI.filter(q => KS.units.includes(q.u) && kindOk(q, KS.kind));
   $('#kF3').textContent = `${base.filter(q => q.f >= 3).length}問`;
@@ -2023,6 +2043,7 @@ function renderKStart(){
   }).join('');
   document.querySelectorAll('.seg[data-kgroup]').forEach(seg => seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === String(KS[seg.dataset.kgroup]))));
   $('#kDue').checked = KS.due; $('#kWeak').checked = KS.weak; $('#kCard').checked = KS.card; $('#kImg').checked = KS.img !== false;
+  $('#kImg').closest('label').classList.toggle('hidden', !KI.some(q => q.img));
   const dueN = KI.filter(kDue).length, weakN = KI.filter(kWeak).length;
   $('#kDueNote').textContent = dueN ? `（今日 ${dueN}問）` : '（いまはありません）';
   $('#kWeakNote').textContent = weakN ? `（${weakN}問）` : '（まだありません）';
@@ -2092,6 +2113,8 @@ function kStart(list){
   kg = {src:list || null, list:L, i:0, step:1, pick:null, ok:null, rec:[], right:0, shown:false};
   show('kplay'); kRender();
 }
+const kRight = q => q.c || q.a;   // 選択肢の中の正解（選択肢用の短い答えがあればそれ）
+const kPick = q => !!q.ch && q.ty !== 'order' && !(SUBS[SUB].recall && KS.kind === 'qa' && q.ty === 'choice4');   // 選択肢を出すか
 function kChoices(q){
   if (!kg.order) kg.order = q.ty === 'choice4' ? shuffle(q.ch) : q.ch;
   return kg.order;
@@ -2103,7 +2126,7 @@ function kRender(){
   let body = '', bar = '';
   const qtxt = `<div class="kq${q.q.length > 70 ? ' long' : ''}">${esc(q.q)}</div>`;
   if (kg.step === 1){
-    if (q.ch && q.ty !== 'order'){
+    if (kPick(q)){
       const cs = kChoices(q), two = cs.length === 2;
       body = meta + qtxt + (KS.img !== false ? kImgs(q, false) : '') + `<div class="kchoices${two ? ' two' : ''}">${cs.map((c, j) => `<button class="kch" type="button" data-pick="${j}"><b>${j + 1}</b><span>${esc(c)}</span></button>`).join('')}</div>`;
       bar = `<div class="sline"><span>${two ? '正しいか誤りかを選ぶ' : '番号のキーでも選べます'}</span><button class="q" type="button" data-kquit>中断</button></div>`;
@@ -2138,9 +2161,9 @@ function kStep2(q){
   const res = kg.ok ? '<div class="kres ok">○ 正解</div>' : '<div class="kres ng">× 不正解</div>';
   const your = (!kg.ok && kg.pick != null) ? `<div class="kyour">あなたの答え：${esc(kg.pick)}</div>` : '';
   let chs = '';
-  if (q.ch && q.ty !== 'order'){
+  if (kPick(q)){
     const cs = kChoices(q);
-    chs = `<div class="kchoices mini${cs.length === 2 ? ' two' : ''}" style="margin-top:10px">${cs.map((c, j) => `<button class="kch ${c === q.a ? 'right' : (c === kg.pick ? 'wrong' : 'dim')}" type="button" disabled><b>${j + 1}</b><span>${esc(c)}</span></button>`).join('')}</div>`;
+    chs = `<div class="kchoices mini${cs.length === 2 ? ' two' : ''}" style="margin-top:10px">${cs.map((c, j) => `<button class="kch ${c === kRight(q) ? 'right' : (c === kg.pick ? 'wrong' : 'dim')}" type="button" disabled><b>${j + 1}</b><span>${esc(c)}</span></button>`).join('')}</div>`;
   }
   return `${res}<div class="kans"><small>答え</small>${esc(q.a)}</div>${your}
     <div class="dsent" style="white-space:pre-wrap">${esc(q.q)}</div>${chs}
@@ -2178,7 +2201,7 @@ $('#sKPlay').addEventListener('click', e => {
   if (!kg) return;
   const q = kg.list[kg.i];
   const p = e.target.closest('[data-pick]');
-  if (p && !p.disabled && kg.step === 1){ const c = kChoices(q)[+p.dataset.pick]; return kAnswer(c === q.a, c); }
+  if (p && !p.disabled && kg.step === 1){ const c = kChoices(q)[+p.dataset.pick]; return kAnswer(c === kRight(q), c); }
   if (e.target.closest('[data-kshow]')){ kg.shown = true; return kRender(); }
   const s = e.target.closest('[data-self]'); if (s) return kAnswer(s.dataset.self === '1', null);
   if (e.target.closest('[data-knext]')) return kNext();
@@ -2207,9 +2230,10 @@ $('#kBack').addEventListener('click', kBackStart);
 /* ----- 一覧 ----- */
 const KL = {u:'all', q:'', sheet:false, open:new Set()};
 function openKList(){ KL.open = new Set(); show('klist'); renderKList(); }
+const searchKey = t => t.normalize('NFKC').replace(/−/g, '-').toLowerCase();   // 上付き・下付き・全角・大文字のちがいを無視して探す
 function renderKList(){
-  const s = KL.q.trim();
-  const list = KI.filter(q => (KL.u === 'all' || q.u === KL.u) && (!s || (q.q + q.a + q.e + q.src + (q.kk ? q.kk.title + q.kk.gaiyou : '')).includes(s)));
+  const s = searchKey(KL.q.trim());
+  const list = KI.filter(q => (KL.u === 'all' || q.u === KL.u) && (!s || searchKey(q.q + q.a + q.e + q.src + (q.kk ? q.kk.title + q.kk.gaiyou : '')).includes(s)));
   $('#kLDesc').textContent = `${KI.length}問のうち${list.length}問を表示。行を押すと解説と過去問の要点が開きます。赤シートをかけると答えが隠れ、押した行だけめくれます。`;
   $('#kLUnits').innerHTML = `<button data-u="all" class="${KL.u === 'all' ? 'on' : ''}">すべて</button>` + KD.units.filter(u => KI.some(q => q.u === u.id)).map(u => `<button data-u="${esc(u.id)}" class="${KL.u === u.id ? 'on' : ''}">${esc(u.name)}</button>`).join('');
   $('#kLBody').classList.toggle('ksheet', KL.sheet);
@@ -2242,9 +2266,9 @@ function ktKey(e, isSpace, isEnter){
   if (e.key === 'Escape') return kBackStart();
   const q = kg.list[kg.i];
   if (kg.step === 1){
-    if (q.ch && q.ty !== 'order'){
+    if (kPick(q)){
       const n = +e.key; const cs = kChoices(q);
-      if (n >= 1 && n <= cs.length){ e.preventDefault(); kAnswer(cs[n - 1] === q.a, cs[n - 1]); }
+      if (n >= 1 && n <= cs.length){ e.preventDefault(); kAnswer(cs[n - 1] === kRight(q), cs[n - 1]); }
     } else if (!kg.shown){ if (isSpace || isEnter){ e.preventDefault(); kg.shown = true; kRender(); } }
     else if (e.key === '1' || e.key === 'ArrowLeft'){ e.preventDefault(); kAnswer(true, null); }
     else if (e.key === '2' || e.key === 'ArrowRight'){ e.preventDefault(); kAnswer(false, null); }
