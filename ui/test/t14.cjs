@@ -1,6 +1,7 @@
 // 前の画面のアプリで本当に解いて記録を作り、同じ端末のまま新しい版に入れかえて、記録・出し方・圏外を確かめる。最後に前の版へもどしても動くかも見る
 const {open} = require('./lib.cjs'), fs = require('fs'); let bad = 0; const ok = (n, v, x = '') => { console.log((v ? '○ ' : '× ') + n + (v ? '' : '　' + (typeof x === 'string' ? x : JSON.stringify(x)).slice(0, 700))); if (!v) bad++; };
 const UP = '/home/user/app/up', OLD = {html: fs.readFileSync('/home/user/app/old-index.html'), sw: fs.readFileSync('/home/user/app/old-sw.js')}, NEW = {html: fs.readFileSync('/home/user/app/rel/index.html'), sw: fs.readFileSync('/home/user/kyote-anki/sw.js')};
+const [VO, VN] = [OLD, NEW].map(v => String(v.sw).match(/kyote-dojo-v\d+/)[0]);
 const put = v => { fs.writeFileSync(UP + '/index.html', v.html); fs.writeFileSync(UP + '/sw.js', v.sw); };
 const PW = fs.readFileSync('/mnt/project-files/app/dojo-src/README.md', 'utf8').match(/^- パスワード：(.+)$/m)[1].trim();
 const DAY = s => new Date(s + 'T10:00:00+09:00'), dayNo = d => Math.floor((d.getTime() - 4 * 36e5 + 9 * 36e5) / 864e5);
@@ -21,7 +22,7 @@ const DAY = s => new Date(s + 'T10:00:00+09:00'), dayNo = d => Math.floor((d.get
   // 3日後：復習の日が来た問題をもう一度
   await page.clock.setFixedTime(DAY('2026-12-27')); await page.reload(); await page.waitForSelector('.tab', {state: 'visible', timeout: 60000}); await W(900); await tab('kt', 'geo'); const dueOld = await E(() => +(/\d+/.exec(document.querySelector('#kDueNote').textContent) || [0])[0]); await page.check('#kDue'); await W(150); await page.click('#kStartBtn'); await W(300); await quiz(Math.min(dueOld, 4)); await E(() => { const q = document.querySelector('[data-kquit]'); if (q) q.click(); }); await W(200); await page.uncheck('#kDue').catch(() => {}); await W(100);
   await a.shot('t14-old');
-  const LS = await E(() => Object.fromEntries(Object.entries(localStorage).filter(([k]) => k !== 'kyote-dojo-key' && k !== 't-init'))), J = k => JSON.parse(LS[k] || '{}');
+  const LS = await E(() => Object.fromEntries(Object.entries(localStorage).filter(([k]) => k !== 'kyote-dojo-key' && k !== 't-init'))), J = k => JSON.parse(LS[k] || '{}'); fs.writeFileSync('/tmp/oldrec.json', JSON.stringify(LS));
   const raw = {geoB: J('geo-dojo-stats'), geoK: J('geo-kt-stats'), chem: J('chem-kt-stats'), voc: J('en-dojo-srs')}, n = o => Object.keys(o).length;
   console.log('   前の画面で作った記録', JSON.stringify({地理教科書: n(raw.geoB), 地理共テ: n(raw.geoK), 化学: n(raw.chem), 単語: n(raw.voc), 章: ch, 復習の日: dueOld}), '保存した名前', Object.keys(LS).sort().join(' '));
   ok('前の画面で、全部のノートの記録ができた', n(raw.geoB) === 6 && n(raw.geoK) >= 12 && n(raw.chem) === 5 && n(raw.voc) === 13, [n(raw.geoB), n(raw.geoK), n(raw.chem), n(raw.voc)]);
@@ -40,7 +41,7 @@ const DAY = s => new Date(s + 'T10:00:00+09:00'), dayNo = d => Math.floor((d.get
   await page.click('.pstick .btn'); await W(500); ok('大きいボタンで始まる', await E(() => !!SES)); await E(() => { SES.end = true; closePlay(); }); await W(200);
   const one = await E(() => { const nb = NB['geo-k'], id = TODAY.rev['geo-k'][0], b = rec(nb, id); record(nb, id, true); saveRec(nb); return [id, b, rec(nb, id)]; }); await page.reload(); await page.waitForFunction('READY', null, {timeout: 60000}); await W(300); ok('新しい画面で解いた分も残り、お知らせは2回出ない', await E(o => rec(NB['geo-k'], o[0]).ok === o[2].ok, one) && !(await page.isVisible('.dlg').catch(() => false)));
   // ---- 圏外 ----
-  await E(() => navigator.serviceWorker.ready.then(() => 1)); for (let i = 0; i < 40; i++){ const k = await E(() => caches.keys()); if (k.includes('kyote-dojo-v14') && !k.includes('kyote-dojo-v13')) break; await W(500); } const c1 = await E(() => caches.keys()), f1 = await E(async () => (await (await caches.open('kyote-dojo-v14')).keys()).filter(r => /fonts\./.test(r.url)).length); console.log('   保存場所', c0.join(), '→', c1.join(), ' フォント', f0, '→', f1); ok('保存場所が新しい版になり、フォントも引きつがれる', c1.includes('kyote-dojo-v14') && !c1.includes('kyote-dojo-v13') && f1 >= f0 && f0 > 0, [c1, f0, f1]);
+  await E(() => navigator.serviceWorker.ready.then(() => 1)); for (let i = 0; i < 40; i++){ const k = await E(() => caches.keys()); if (k.includes(VN) && !k.includes(VO)) break; await W(500); } const c1 = await E(() => caches.keys()), f1 = await E(async VN => (await (await caches.open(VN)).keys()).filter(r => /fonts\./.test(r.url)).length, VN); console.log('   保存場所', c0.join(), '→', c1.join(), ' フォント', f0, '→', f1); ok('保存場所が新しい版になり、フォントも引きつがれる', c1.includes(VN) && !c1.includes(VO) && f1 >= f0 && f0 > 0, [c1, f0, f1]);
   await a.ctx.setOffline(true); await page.reload(); await page.waitForFunction('READY', null, {timeout: 60000}).then(() => ok('圏外でも、新しい画面で開く', true), e => ok('圏外でも、新しい画面で開く', false, e.message)); ok('圏外でも、8冊とも読める', await E(() => NBS.every(nb => DATA[nb.id]))); ok('圏外でも、文字の形が変わらない', await E(async () => { await document.fonts.ready; return [...document.fonts].some(f => /Dela/.test(f.family) && f.status === 'loaded'); })); await a.shot('t14-off'); await a.ctx.setOffline(false);
   await W(300); const er = a.errs.filter(e => !/ERR_INTERNET_DISCONNECTED|Failed to load resource/.test(e)); ok('エラーがない', !er.length, er.join('\n'));
   // ---- もし前の版にもどしても、前の画面が動くか ----

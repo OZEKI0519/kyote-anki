@@ -24,7 +24,7 @@ async function main(){
   // 記録の保存場所の返事を待つ（来なければ、端末の中の記録で始める）
   if (SYNC.state === 'wait') await Promise.race([SYNC.wait, new Promise(r => setTimeout(r, 5000))]);
   if (PROTO) protoSample();
-  READY = true; refreshNew(); ensureToday(); softRender(); whatsNew();
+  READY = true; refreshNew(); ensureToday(); topUp(); softRender(); whatsNew();
 }
 /* 日づけが変わっていたら、今日の一覧を作り直す */
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && READY && !SES && (!TODAY || TODAY.d !== today())){ CAL.sel = 0; softRender(); } });

@@ -30,10 +30,15 @@ node ui/build.mjs /どこか/index.html --proto   # 試作（記録を別の名�
 
 ## 記録（端末の localStorage）
 前の画面と同じ名前で置く。前の版にもどしても読める。
-- 教科書 `<科目>-dojo-stats`：`{id: [正解, まちがい, 前回(1/0), 段階, 次の日]}`
+- 教科書 `<科目>-dojo-stats`：`{id: [正解, まちがい, 前回(1/0), 段階, 次の日]}`。前の画面で解いた分には日づけがないので、6つ目に `0` を入れておき、端末どうしで合わせるときは、いちばん古い記録として扱う
 - 共テ対策 `<科目>-kt-stats`、単語 `en-dojo-srs`：`{id: {st, due, ok, ng, last}}`（`due` は1970年からの日数。1日の区切りは朝4時）
 - 新しく足した名前：`dojo-days`（日ごとの数）、`dojo-today`（今日の一覧）、`dojo-plan`（1日の量）、`dojo-pace`、`dojo-nb`、`dojo-n`、`dojo-ui`
 - claude.ai 版は、同じものを `data/users/<本人>` にも置いて、端末どうしで合わせる（`db`・`user`・`ui` の3つを使う宣言が必要）
+
+## 2つの版の直し方
+- 公開版（GitHub Pages）：`node ui/build.mjs index.html` で作り直し、`sw.js` の `CACHE` の番号を1つ上げて main に入れる。
+- claude.ai 版：同じ `index.html` を送る。データは `enc/*.bin` を base64 にした `enc/*.b64.txt` と、`enc/meta.json`。送ったファイルだけが変わる。
+- 問題だけを変えるとき：`index.html` は送らなくてよい。変わった `enc` のファイルと `enc/meta.json` を、かならず同じ組で送る。
 
 ## 確かめ方
 `bash ui/test/prep.sh` で `/home/user/app` に用意してから、`/home/user/app/test` で動かす（Playwright が必要。パスワードは共有フォルダから読み、表示しない）。
@@ -42,9 +47,11 @@ node ui/build.mjs /どこか/index.html --proto   # 試作（記録を別の名�
 | --- | --- |
 | `t2`〜`t4`・`t8` `<phone/small/se/land/port/turn/pc>` | 画面の写真と、はみ出し・エラー |
 | `t5`・`t13` | 次の日、上限、日の変わり目、記録を移すコード、問題の数 |
-| `t6` | 2台の端末で記録を合わせる |
+| `t6` | 2台の端末で記録を合わせる（入れかえた最初の日、日づけのない前の記録も） |
 | `t7`・`t10`・`t11` | 通しで解く、指ではらう、入力らんが閉じない |
 | `t9` | 過去問の画像、音声、圏外 |
 | `t12` | 化学の章でえらぶ |
 | `t14` | 前の画面で作った記録が、入れかえたあとも残る |
 | `wk` | WebKit（Safariと同じ種類）で動く |
+| `live` `<幅> <高さ>` | 公開ページを、はじめての端末として開く |
+| `viewer`・`relframe` | claude.ai と同じ枠で開く（`relframe` は、`t14` が残した前の画面の記録を使い、3台の端末のつもりで確かめる） |

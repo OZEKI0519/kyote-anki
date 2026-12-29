@@ -41,16 +41,17 @@ const SYNC = {
   }
 };
 /* 記録を短い形に：{id:[段, 次の日, 正解, まちがい, 最後]} */
-const packRec = nb => Object.fromEntries(recIds(nb).map(id => { const r = rec(nb, id); return [id, [r.st, r.due, r.ok, r.ng, r.last]]; }));
+const packRec = nb => Object.fromEntries(recIds(nb).map(id => { const r = rec(nb, id); return [id, [r.st, r.due, r.ok, r.ng, r.last, ...(r.ld == null ? [] : [r.ld])]]; }));
 const packDays = () => JSON.parse(JSON.stringify(DAYS));
 const okRec = a => Array.isArray(a) && a.length >= 5 && a.slice(0, 4).every(Number.isFinite) && a[0] >= 0 && a[0] < GAP.length && (a[4] === 0 || a[4] === 1 || a[4] === null);
+const unpack = a => { const r = {st:a[0], due:a[1], ok:a[2], ng:a[3], last:a[4]}; if (Number.isFinite(a[5])) r.ld = a[5]; else if (lastDay(r) > today()) r.ld = 0; return r; };   // 最後に解いた日が先の日になるのは、前のアプリの記録だけ
 /* 新しいほうを残す：最後に解いた日、同じ日なら答えた回数の多いほう */
 const newer = (a, b) => lastDay(b) - lastDay(a) || (b.ok + b.ng) - (a.ok + a.ng);
 function mergeRecs(nb, m){
   let n = 0; if (!m || typeof m !== 'object') return 0;
   for (const [id, a] of Object.entries(m)){
     if (!okRec(a) || (nb.pre && !id.startsWith(nb.pre))) continue;
-    const b = {st:a[0], due:a[1], ok:a[2], ng:a[3], last:a[4]}, cur = rec(nb, id);
+    const b = unpack(a), cur = rec(nb, id);
     if (!cur || newer(cur, b) > 0){ putRec(nb, id, b); n++; }
   }
   if (n) store.set(nb.rk, JSON.stringify(rawOf(nb)));
@@ -113,12 +114,13 @@ function syncRead(){
   if (!snap.metadata.fromCache && !SYNC.on){
     SYNC.on = true; SYNC.state = 'sync'; SYNC.at = Date.now();
     // こちらにしかない記録があれば送る
-    for (const nb of NBS){ const m = (SYNC.srv['rec-' + nb.id] || {}).r || {}; if (recIds(nb).some(i => { const r = rec(nb, i), a = m[i]; return !okRec(a) || newer({st:a[0], due:a[1], ok:a[2], ng:a[3], last:a[4]}, r) > 0; })) SYNC.dirty.add('rec-' + nb.id); }
+    for (const nb of NBS){ const m = (SYNC.srv['rec-' + nb.id] || {}).r || {}; if (recIds(nb).some(i => { const r = rec(nb, i), a = m[i]; return !okRec(a) || newer(unpack(a), r) > 0; })) SYNC.dirty.add('rec-' + nb.id); }
     if (Object.keys(SYNC.delta).length || (Object.keys(DAYS).length && !SYNC.srv.days)) SYNC.dirty.add('days');
     const st = SYNC.srv.today; if (TODAY && TODAY.d === today() && !(st && st.d === TODAY.d && st.t0 === TODAY.t0 && st.mt >= TODAY.mt)) SYNC.dirty.add('today');
     if (AMT.t && !(SYNC.srv.conf && SYNC.srv.conf.t >= AMT.t)) SYNC.dirty.add('conf');
     SYNC.later(1500);
   }
+  if (ch && READY) topUp();
   return ch;
 }
 addEventListener('pagehide', () => SYNC.flush());

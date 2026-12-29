@@ -137,22 +137,24 @@ const WD = '日月火水木金土';
 const GAP = [1, 3, 7, 14, 30, 60];
 const RAW = {};
 const rawOf = nb => RAW[nb.rk] ??= store.json(nb.rk, {});
-/* 教科書は [正解, まちがい, 最後, 段, 次の日]、ほかは {st, due, ok, ng, last} で保存している（前のアプリと同じ形） */
+/* 教科書は [正解, まちがい, 最後, 段, 次の日]、ほかは {st, due, ok, ng, last} で保存している（前のアプリと同じ形）。
+   次の日と段から「最後に解いた日」が出せない記録だけ、ld（6つ目の数）に入れておく。前のアプリの教科書の記録は、日づけがわからないので 0 */
 function rec(nb, id){
   const r = rawOf(nb)[id]; if (!r) return null;
-  return nb.kind === 'book' ? {ok:r[0], ng:r[1], last:r[2], st:r[3] ?? 0, due:r[4] ?? 0} : r;
+  return nb.kind === 'book' ? {ok:r[0], ng:r[1], last:r[2], st:r[3] ?? 0, due:r[4] ?? 0, ...(r[5] == null ? {} : {ld:r[5]})} : r;
 }
 function putRec(nb, id, r){
-  rawOf(nb)[id] = nb.kind === 'book' ? [r.ok, r.ng, r.last, r.st, r.due] : {st:r.st, due:r.due, ok:r.ok, ng:r.ng, last:r.last};
+  const ld = r.ld == null ? null : r.ld;
+  rawOf(nb)[id] = nb.kind === 'book' ? [r.ok, r.ng, r.last, r.st, r.due, ...(ld == null ? [] : [ld])] : {st:r.st, due:r.due, ok:r.ok, ng:r.ng, last:r.last, ...(ld == null ? {} : {ld})};
 }
 const saveRec = nb => { store.set(nb.rk, JSON.stringify(rawOf(nb))); SYNC.touch(nb.id); };
 const recIds = nb => { const k = Object.keys(rawOf(nb)); return nb.pre ? k.filter(x => x.startsWith(nb.pre)) : k; };
-const lastDay = r => r.last === 0 ? r.due - 1 : r.due - GAP[clamp(r.st, 0, GAP.length - 1)];
+const lastDay = r => r.ld ?? (r.last === 0 ? r.due - 1 : r.due - GAP[clamp(r.st, 0, GAP.length - 1)]);
 /* その日の1回目の答えだけが次の日づけを決める。早めに解いて正解しても、日づけは変わらない */
 function record(nb, id, ok, day){
   const t = day ?? today(), old = rec(nb, id), r = old ? {...old} : {st:0, due:0, ok:0, ng:0, last:null};
-  if (ok){ r.ok++; if (!old || r.due <= t){ r.st = Math.min((r.st || 0) + 1, GAP.length - 1); r.due = t + GAP[r.st]; r.last = 1; } }
-  else { r.ng++; r.st = 0; r.due = t + 1; r.last = 0; }
+  if (ok){ r.ok++; if (!old || r.due <= t){ r.st = Math.min((r.st || 0) + 1, GAP.length - 1); r.due = t + GAP[r.st]; r.last = 1; delete r.ld; } else if (r.ld != null) r.ld = t; }
+  else { r.ng++; r.st = 0; r.due = t + 1; r.last = 0; delete r.ld; }
   putRec(nb, id, r);
   return r;
 }
@@ -181,7 +183,8 @@ function migrate(){
   // 教科書の記録に復習の日をつける。まちがえた問題は今日、できた問題は2週間に散らす
   for (const nb of NBS.filter(n => n.kind === 'book')){
     const R = rawOf(nb); let n = 0;
-    for (const id of Object.keys(R)){ const r = R[id]; if (!Array.isArray(r)){ delete R[id]; continue; } if (r.length < 5 || r[4] == null){ R[id] = r[2] === 0 ? [r[0], r[1], 0, 0, t] : [r[0], r[1], 1, 1, t + hashOf(id) % 14]; n++; } }
+    for (const id of Object.keys(R)){ const r = R[id]; if (!Array.isArray(r)){ delete R[id]; continue; } if (r.length < 5 || r[4] == null){ R[id] = r[2] === 0 ? [r[0], r[1], 0, 0, t, 0] : [r[0], r[1], 1, 1, t + hashOf(id) % 14, 0]; n++; }
+      else if (r.length === 5 && lastDay(rec(nb, id)) > t){ r[5] = 0; n++; } }
     if (n) store.set(nb.rk, JSON.stringify(R));
   }
   // カレンダー：記録に残っている「最後に解いた日」から、これまでの日を作る
@@ -328,10 +331,10 @@ function buildToday(keep){
 function fillNew(){
   const was = JSON.stringify(TODAY.neu);
   for (const nb of NBS){
-    const want = AMT.neu[nb.id] || 0, got = (TODAY.neu[nb.id] || []).filter(id => rec(nb, id) || (DATA[nb.id] && DATA[nb.id].byId.has(id)));
+    const want = AMT.neu[nb.id] || 0, got = (TODAY.neu[nb.id] || []).filter(id => rec(nb, id) ? lastDay(rec(nb, id)) >= TODAY.d : DATA[nb.id] && DATA[nb.id].byId.has(id));   // 別の端末で前から解いていた問題は、新しい問題ではないので外す
     const done = got.filter(id => rec(nb, id)), rest = got.filter(id => !rec(nb, id) && (nb.id !== 'sys' || (itemOf(nb, id) || {}).n >= (AMT.from.sys || 1)));
-    const keep = [...done, ...rest].slice(0, Math.max(want, done.length));
-    const a = [...keep, ...newIds(nb, want - keep.length, new Set(keep))];
+    const stay = new Set([...done, ...rest].slice(0, Math.max(want, done.length))), keep = got.filter(id => stay.has(id));
+    const a = [...keep, ...newIds(nb, want - keep.length, stay)];
     if (a.length) TODAY.neu[nb.id] = a; else delete TODAY.neu[nb.id];
   }
   return JSON.stringify(TODAY.neu) !== was;
@@ -347,6 +350,12 @@ function addMore(n){
   const s = new Set(); for (const nb of NBS) for (const id of TODAY.rev[nb.id] || []) s.add(id);
   for (const x of dueAll().filter(x => !s.has(x.id)).sort(rankDue).slice(0, n)) (TODAY.rev[x.nb.id] ??= []).push(x.id);
   saveToday();
+}
+/* 別の端末の記録が届いたあと：復習の日が来ているのに一覧にない問題を、上限まで足す（入れかえた最初の日や、記録を移した日） */
+function topUp(){
+  if (!TODAY || TODAY.d !== today() || !TODAY.rev || !TODAY.neu) return;
+  const n = NBS.reduce((s, nb) => s + (TODAY.rev[nb.id] || []).length, 0), room = AMT.cap ? AMT.cap - n : Infinity, ch = fillNew();
+  if (room > 0 && overN()) addMore(room); else if (ch) saveToday();
 }
 function todayRows(){
   const rev = [], neu = [];
