@@ -34,6 +34,8 @@ img{max-width:100%}
 [tabindex="-1"]:focus{outline:none}
 .hidden,[hidden]{display:none!important}
 .vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* 折り返してよい区切り */
+.ph{display:inline-block}
 .dela{font-family:var(--display);font-weight:400}
 .ic{flex:none;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
@@ -81,7 +83,7 @@ img{max-width:100%}
 .exam b{font-family:var(--display);font-weight:400;font-size:19px;margin-right:4px}
 .phead{display:flex;align-items:center;gap:4px;min-height:48px;padding-bottom:6px;border-bottom:4px double var(--margin);margin-bottom:12px}
 .phead .icb{margin-left:-14px}
-.phead h1{flex:1;font-family:var(--display);font-weight:400;font-size:23px;line-height:1.25}
+.phead h1{flex:1;font-family:var(--display);font-weight:400;font-size:clamp(18px,5.6vw,23px);line-height:1.25}
 .phead h1 small{display:block;font-family:var(--jp);font-size:13px;font-weight:700;color:var(--ink2);line-height:1.3}
 .sec{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:16px;padding-bottom:4px}
 .sec h2{font-size:16px;font-weight:900}
@@ -198,12 +200,13 @@ img{max-width:100%}
 .step button{width:44px;height:44px;border:2px solid var(--ink);border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;padding:0}
 .step button:disabled{border-color:var(--line2);color:var(--line2);cursor:default}
 .step output{width:50px;text-align:center;font-family:var(--display);font-size:21px;line-height:1}
-.arow{display:flex;align-items:center;gap:10px;min-height:66px;border-bottom:1px solid var(--line);padding:8px 0}
-.arow .tx{flex:1;line-height:1.4}
-.arow .tx b{display:block;font-size:16px;font-weight:900}
-.arow .tx small{display:block;font-size:13px;color:var(--ink2);white-space:nowrap}
+.arow{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:1px 10px;align-items:center;border-bottom:1px solid var(--line);padding:7px 0 9px}
+.arow .tx{display:contents;line-height:1.4}
+.arow .tx b{font-size:16px;font-weight:900;line-height:1.35;align-self:end}
+.arow .tx small{grid-column:2/-1;grid-row:2;font-size:13px;line-height:1.45;color:var(--ink2)}
 .arow .tx .late{display:inline;font-size:13px;color:var(--red)}
-.arow .chip{width:34px;height:34px;font-size:18px;border-radius:8px}
+.arow .chip{width:34px;height:34px;font-size:18px;border-radius:8px;grid-row:1/3}
+.arow .step{grid-column:3;grid-row:1}
 .lrow{width:100%;border:0;border-bottom:1px solid var(--line);background:none;display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 2px;text-align:left;font-size:16px;font-weight:700;line-height:1.4}
 .lrow span{flex:1}
 .lrow small{display:block;font-size:13px;font-weight:500;color:var(--ink2)}
@@ -294,6 +297,7 @@ img{max-width:100%}
 .lsctl{display:grid;grid-template-columns:72px minmax(0,1fr) 72px;gap:12px;margin-top:16px}
 .lsctl .gh{min-height:60px;padding:0}
 .lsctl .btn{min-height:60px}
+.lsctl.one{grid-template-columns:minmax(0,1fr)}.lsctl.one .gh{display:none}
 .rate{display:flex;align-items:center;gap:12px}
 .rate input{flex:1;height:44px;accent-color:var(--ink)}
 .rate output{font-family:var(--display);font-size:19px;min-width:78px;text-align:right}
@@ -326,7 +330,7 @@ img{max-width:100%}
 .q1.l{font-size:19px;line-height:1.75}
 .q1.xl{font-size:17px;line-height:1.75}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.ans{min-height:84px;border:2px solid var(--ink);border-radius:14px;background:#fff;font-size:23px;font-weight:900;box-shadow:3px 3px 0 var(--ink);line-height:1.3}
+.ans{min-height:84px;border:2px solid var(--ink);border-radius:14px;background:#fff;padding:4px 6px;font-size:clamp(19px,5.9vw,23px);font-weight:900;box-shadow:3px 3px 0 var(--ink);line-height:1.3}
 .ans:active,.cho:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink);background:var(--mark)}
 .ans small{display:block;font-size:13px;font-weight:500;color:var(--ink2)}
 .chos{display:grid;gap:12px;padding:0 3px 4px 0}
@@ -343,8 +347,8 @@ img{max-width:100%}
 .fold img{display:block;width:100%;min-height:80px;background:#fff;border-radius:6px;cursor:zoom-in}
 .fold img+img{margin-top:8px}
 .fold .nt{padding:6px 12px 10px;font-size:13px;color:var(--ink2);background:var(--paper)}
-.verd{display:flex;align-items:center;gap:9px}
-.verd h1{flex:1;font-family:var(--display);font-weight:400;font-size:27px;line-height:1.1}
+.verd{display:flex;align-items:center;gap:6px 9px;flex-wrap:wrap}
+.verd h1{flex:1 0 auto;white-space:nowrap;font-family:var(--display);font-weight:400;font-size:27px;line-height:1.1}
 .verd.ok h1{color:var(--good)} .verd.ng h1{color:var(--red)}
 .next{font-size:14px;font-weight:900;padding:6px 12px;border-radius:16px;background:var(--mark);line-height:1.4;white-space:nowrap}
 .atab{border:2px solid var(--ink);border-radius:12px;overflow:hidden;margin-top:12px}
@@ -454,9 +458,9 @@ img{max-width:100%}
 .pop{animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pop{from{transform:rotate(-10deg) scale(1.6);opacity:0}}
 .res h1{font-size:17px;font-weight:900;line-height:1.4}
-.res .n{font-size:15px;font-weight:700;line-height:1.5}
+.res .n{font-size:15px;font-weight:700;line-height:1.5;color:var(--ink)}
 .res .n b{font-family:var(--display);font-weight:400;font-size:27px;margin:0 2px}
-.res p{font-size:14px;line-height:1.6;color:var(--ink2)}
+.res p:not(.n){font-size:14px;line-height:1.6;color:var(--ink2)}
 .hana{display:flex;flex-direction:column;align-items:center;text-align:center;padding:4px 0 12px}
 .hana h1{font-family:var(--display);font-weight:400;font-size:25px;line-height:1.35;margin-top:4px}
 .hana p{font-size:16px;font-weight:700;color:var(--ink2)}
@@ -502,7 +506,8 @@ img{max-width:100%}
 #gatePw{width:100%;min-height:52px;border:2px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);padding:8px 14px;font-size:18px}
 #gate .ck{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}
 #gate .ck input{width:22px;height:22px;accent-color:var(--ink);margin:0}
-#gate .btn{margin-top:8px;background:#F7D64A;color:var(--ink)}
+#gate .btn{margin-top:8px;background:#F7D64A;color:var(--ink);--sh:var(--ink)}
+#gate :focus-visible{outline-color:#F7D64A}
 #gateMsg{min-height:1.7em;margin-top:12px;color:#fff;font-weight:900;font-size:15px}
 .load{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--ink2);font-size:15px;font-weight:700;text-align:center;line-height:1.7}
 
@@ -557,7 +562,8 @@ img{max-width:100%}
 /* ========== iPad横・パソコン：見開き ========== */
 @media (min-width:960px) and (min-height:540px) and (orientation:landscape){
   #app{padding-bottom:18px;padding-top:calc(18px + var(--st))}
-  #panes{max-width:1280px;margin:0 auto;padding-right:24px}
+  #app{justify-content:center}
+  #panes{flex:0 1 1280px;padding-right:24px}
   .pane{max-width:none}
   .pane.l{border-radius:10px 0 0 10px}
   .pane.r{border-radius:0 10px 10px 0}
@@ -573,6 +579,7 @@ img{max-width:100%}
   .nb{min-height:118px}
   #play{padding-bottom:18px}
   .leaves{max-width:1240px;width:100%;margin:0 auto}
+  .pbar{max-width:1240px;width:100%;margin:0 auto}
   .leaf{max-width:none}
   .leaf.l{border-radius:10px 0 0 10px}.leaf.r{border-radius:0 10px 10px 0}
   .leaf.l::before{left:26px}.leaf.r::before{left:32px}
@@ -592,10 +599,23 @@ img{max-width:100%}
 /* 高さの低い画面（スマホ横など） */
 @media (max-height:480px){
   #tabs{padding-top:6px;gap:4px;grid-auto-rows:60px}#tabs button{height:60px}
-  .ans{min-height:58px}.btn{min-height:50px}
+  .ans{min-height:52px}.btn{min-height:50px}
+  /* スマホ横：下のボタンを1列にして、問題の文に場所をあける */
+  #play .pbar{height:44px}
+  #play .steps,#play .leaf>.lscroll>.stp{display:none}
+  #play .lscroll{padding-top:12px;padding-bottom:14px}
+  .q1{font-size:21px;line-height:1.6;padding:6px 0 10px}.q1.l{font-size:19px}.q1.xl{font-size:17px}
+  .pfoot{display:flex;align-items:center;gap:16px;padding-top:8px;padding-bottom:calc(10px + var(--sb))}
+  .pfoot>*{flex:1}.pfoot .note,.pfoot .skip{flex:none;margin:0}
+  .cho{min-height:50px;padding:6px 14px;font-size:16px}
+  .fcard .in{padding:16px 26px 14px}.fcard.front .in .tags{top:14px;left:26px;right:26px}
+  .wd{font-size:46px}.wd.l{font-size:36px}.mean{font-size:23px;margin-top:8px}.fcard.front .mean{font-size:28px}.wline{margin-top:10px}
+  .deck{margin:2px auto 8px}
 }
 @media (max-width:359px){
   .pscroll{padding-left:28px;padding-right:12px}.lv span{font-size:12px}.shelf{gap:18px 14px}.nb .lb b{font-size:16px}
   .steps span{font-size:12px}.exam{font-size:12px}
+  .pfoot .btn,.pstick .btn{padding-left:6px;padding-right:6px}.pfoot .btn{font-size:15px!important}.verd h1{font-size:23px}.next{font-size:13px;padding:5px 10px}
+  .ans{font-size:17px}.atab:not(.one) span{width:58px;font-size:13px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

@@ -93,6 +93,8 @@ function renderTabs(){
     `<button type="button" data-act="tab" data-v="${k}"${NAV.tab === k ? ' aria-current="page"' : ''}>${ic(i, lay() === 'phone' ? 24 : 26)}<span>${t}</span></button>`).join('');
 }
 const phead = (title, at, right = '', sub = '') => `<header class="phead">${at.root ? '' : `<button class="icb" type="button" data-act="back" aria-label="もどる">${ic('back', 26)}</button>`}<h1>${title}${sub ? `<small>${sub}</small>` : ''}</h1>${right}</header>`;
+/* 文を「｜」のところだけで折り返す（ことばの途中で切れないように） */
+const ph = s => `<span>${s.split('｜').map(x => `<span class="ph">${x.trimEnd()}</span>${/\s$/.test(x) ? ' ' : ''}`).join('')}</span>`;
 const chip = nb => `<span class="chip" aria-hidden="true">${nb.ch}</span>`;
 
 /* ---------- お知らせと、重ねて出す案内 ---------- */

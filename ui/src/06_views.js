@@ -22,8 +22,8 @@ function rowHTML(r, first){
 }
 const btnLabel = r => {
   const nb = r.nb, u = nb.u, s = nbShort(nb);
-  if (r.type === 'new') return r.rem < r.total ? `${s}の新しい問題をつづける（のこり${r.rem}${u}）` : nb.kind === 'voc' ? `${s}を新しく${r.rem}語おぼえる` : `${s}の新しい${r.rem}問をはじめる`;
-  return r.rem < r.total ? `${s}の復習をつづける（のこり${r.rem}${u}）` : `${s}の復習 ${r.rem}${u}をはじめる`;
+  if (r.type === 'new') return r.rem < r.total ? `${s}の新しい問題を｜つづける（のこり${r.rem}${u}）` : nb.kind === 'voc' ? `${s}を新しく｜${r.rem}語おぼえる` : `${s}の新しい｜${r.rem}問をはじめる`;
+  return r.rem < r.total ? `${s}の復習を｜つづける（のこり${r.rem}${u}）` : `${s}の復習 ｜${r.rem}${u}をはじめる`;
 };
 const nextRow = () => { const {rev, neu} = todayRows(); return rev.find(r => r.rem) || neu.find(r => r.rem) || null; };
 const hasRec = () => NBS.some(nb => recIds(nb).length);
@@ -46,7 +46,7 @@ PAGES.today = {
     const first = !hasRec();
     return {
       body: head + (warn ? '<div style="height:10px"></div>' : '') + warn + (first ? newHTML + revHTML : revHTML + newHTML) + tail,
-      foot: nx ? `<button class="btn" type="button" data-nb="${nx.nb.id}" data-act="run" data-t="${nx.type}">${esc(btnLabel(nx))}</button>` : `<button class="btn w" type="button" data-act="tab" data-v="notes">ノートから選んで解く</button>`
+      foot: nx ? `<button class="btn" type="button" data-nb="${nx.nb.id}" data-act="run" data-t="${nx.type}">${ph(btnLabel(nx))}</button>` : `<button class="btn w" type="button" data-act="tab" data-v="notes">ノートから選んで解く</button>`
     };
   }
 };
@@ -73,7 +73,7 @@ let madaSheet = true;
 PAGES.mada = {
   html(arg, at){
     const n = madaList().length;
-    return phead(`「まだ」の問題${n ? ` ${n}` : ''}`, at, n ? `<button class="gh sheetb${madaSheet ? ' on' : ''}" type="button" data-act="msheet" aria-pressed="${madaSheet}">赤シート</button>` : '')
+    return phead(ph(`「まだ」の問題${n ? ` ｜${n}` : ''}`), at, n ? `<button class="gh sheetb${madaSheet ? ' on' : ''}" type="button" data-act="msheet" aria-pressed="${madaSheet}">赤シート</button>` : '')
       + (n ? `<p class="lead" style="margin-bottom:4px">前回まちがえた問題です。押すと解説が出ます。</p><div class="mbox${madaSheet ? ' shon' : ''}"></div>` : `<div class="load"><p>${hasRec() ? '「まだ」の問題はありません。' : 'まちがえた問題が、ここに集まります。'}</p></div>`);
   },
   after(el){ const b = $('.mbox', el); if (b) lazyRows(b, madaList(), x => irow(x.nb, x.it, {nb: 1, st: '', plain: 1}), 30); }
@@ -88,7 +88,7 @@ PAGES.amount = {
     const rows = NBS.map(nb => {
       const n = AMT.neu[nb.id] || 0, c = levels(nb)[0], left = nb.id === 'sys' && DATA.sys ? itemsOf(nb).filter(it => it.n >= (AMT.from.sys || 1) && !rec(nb, it.id)).length : c;
       const o = n ? dayObj(t + Math.ceil(left / n)) : null, late = n && examLeft() != null && Math.ceil(left / n) > examLeft();
-      const memo = !left ? 'ぜんぶ1回は見ました' : n ? `あと${comma(left)}${nb.u}<br>${late ? '<b class="late">本番までに1周しません</b>' : `${o.y}年${o.m}月ごろに1周`}` : `あと${comma(left)}${nb.u}`;
+      const memo = !left ? 'ぜんぶ1回は見ました' : n ? ph(`あと${comma(left)}${nb.u}・｜${late ? '<b class="late">本番までに1周しません</b>' : `${o.y}年${o.m}月ごろに1周`}`) : `あと${comma(left)}${nb.u}`;
       return `<div class="arow" data-nb="${nb.id}">${chip(nb)}<span class="tx"><b>${esc(nbName(nb))}</b><small>${memo}</small></span>
         <span class="step"><button type="button" data-act="neu" data-v="-1" ${n ? '' : 'disabled'} aria-label="${esc(nbName(nb))}をへらす">${ic('minus', 20, 2.6)}</button><output aria-label="1日の数">${n}</output><button type="button" data-act="neu" data-v="1" ${n >= 100 ? 'disabled' : ''} aria-label="${esc(nbName(nb))}をふやす">${ic('plus', 20, 2.6)}</button></span></div>${nb.id === 'sys' ? `<div class="num" style="padding:8px 0 10px 44px;border-bottom:1px solid var(--line)"><label for="fromSys" style="font-size:15px;font-weight:700">シス単は</label><input id="fromSys" type="number" inputmode="numeric" min="1" max="2027" value="${AMT.from.sys || 1}"><span>番から</span></div>` : ''}`;
     }).join('');
@@ -114,7 +114,7 @@ function nbCard(nb, at){
 }
 PAGES.notes = {
   html: (arg, at) => phead('ノート', {root: 1})
-    + `<button class="srch" type="button" data-act="go" data-v="find">${ic('find', 22)}<span>ことばでさがす（ぜんぶのノート）</span></button><div class="shelf">${NBS.map(nb => nbCard(nb, at)).join('')}</div>`
+    + `<button class="srch" type="button" data-act="go" data-v="find">${ic('find', 22)}<span>ぜんぶのノートからさがす</span></button><div class="shelf">${NBS.map(nb => nbCard(nb, at)).join('')}</div>`
     + `<button class="tape" type="button" data-act="go" data-v="listen">${ic('sound', 28)}<span class="tx"><b>シス単 音声</b><small>${comma(LS.recAt)}番から。電車の中で聞き流す</small></span>${ic('chev', 22)}</button>`
 };
 
@@ -278,7 +278,7 @@ PAGES.list = {
       const a = listOf(nb, T), box = $('#lbox', el); let cur = null;
       $('#lsum', el).textContent = a.length ? `${comma(a.length)}${nb.u}（覚えた ${comma(a.filter(it => lvOf(rec(nb, it.id)) >= 2).length)}・まだ ${comma(a.filter(it => lvOf(rec(nb, it.id)) === 1).length)}）` : '';
       box.className = F.sheet ? 'shon' + (F.rev && nb.kind === 'voc' ? ' rev' : '') : '';
-      $('#lplay', el).disabled = !a.length; $('#lplay', el).textContent = a.length ? `この一覧を解く（${a.length > +numOf(nb) ? `${comma(a.length)}${nb.u}から${numOf(nb)}${nb.u}` : comma(a.length) + nb.u}）` : 'この一覧を解く';
+      $('#lplay', el).disabled = !a.length; $('#lplay', el).innerHTML = a.length ? ph(`この一覧を解く｜（${a.length > +numOf(nb) ? `${comma(a.length)}${nb.u}から${numOf(nb)}${nb.u}` : comma(a.length) + nb.u}）`) : 'この一覧を解く';
       if (!a.length){ box.innerHTML = `<div class="load" style="padding:40px 0"><p>${F.lv === '1' && !F.q ? '「まだ」の問題はありません。' : '見つかりませんでした。'}</p></div>`; return; }
       lazyRows(box, a, it => { const u = unitKey(nb, it), h = !T && u !== cur ? `<h3 class="lsech">${esc(nb.kind === 'book' ? unitFull(nb, u) : nb.id === 'sys' ? unitName(nb, u) + '番' : unitName(nb, u))}</h3>` : ''; cur = u; return h + irow(nb, it); });
     };

@@ -367,15 +367,15 @@ function resultRender(){
   let a = '';
   if (S.hana){
     const tm = dueCount(t + 1), wr = madaList().filter(m => m.d === t).length;
-    a = `<div class="hana draw" id="hana">${hanamaru(land ? 220 : 186, 3)}<h1>今日の復習、おわり</h1><p>${x.n}問・${Math.max(1, Math.round(x.s / 60))}分</p></div>
-      <div style="border-top:1px solid var(--line)">${wr && !land ? `<div class="kv"><span>「まだ」だった ${wr}問<small>あした、もう一度出ます</small></span><button class="gh" type="button" data-act="toMada">見直す</button></div>` : ''}<div class="kv"><span>あしたの復習</span><b>${tm.n}問・${minTxt(tm.s)}</b></div></div>`;
+    a = `<div class="hana draw" id="hana">${hanamaru(land ? 220 : 186, 3)}<h1>${Object.values(TODAY.rev).some(v => v.length) ? '今日の復習、おわり' : '今日のはなまる'}</h1><p>${x.n}問・${Math.max(1, Math.round(x.s / 60))}分</p></div>
+      <div style="border-top:1px solid var(--line)">${wr && !land ? `<div class="kv"><span>「まだ」だった ${wr}問<small>あした、もう一度出ます</small></span><button class="gh" type="button" data-act="toMada">見直す</button></div>` : ''}${tm.n ? `<div class="kv"><span>あしたの復習</span><b>${tm.n}問・${minTxt(tm.s)}</b></div>` : nextDue(t + 1)}</div>`;
   } else a = `<div class="res"><div class="stamp pop" role="img" aria-label="評価${rk[1]}"><b>${rk[1]}</b><i>${esc(nb.t)}</i></div><div><h1>${esc(name)}</h1><p class="n">正解<b>${ok}</b>／${n}${u}</p><p>${same || !today1 || S.src === 'fix' ? rk[2] : 'この分は、おわりです。'}</p></div></div>`;
   if (S.kind === 'type'){ const min = Math.max((S.limit || elapsed()) / 60, 1 / 60), all = S.correct + S.miss, ks = Object.entries(S.keys).sort((p, q) => q[1] - p[1]).slice(0, 8);
     a += `<div class="stats" style="padding-top:12px"><div>ノーミス<b>${S.perfect}問${S.best ? ' <span style="color:var(--red);font-size:14px">自己ベスト</span>' : ''}</b></div><div>打つ速さ<b>${Math.round(S.correct / min)}／分</b></div><div>正しく打てた<b>${all ? Math.round(S.correct / all * 100) : 0}%</b></div><div>ヒント<b>${S.hints}回</b></div><div>答えを見た<b>${S.gives}回</b></div>${S.was && !S.best ? `<div>自己ベスト<b>${S.was}問</b></div>` : ''}</div>${ks.length ? `<p class="lead">打ちまちがえたキー</p><div class="keys">${ks.map(([k, c]) => `<span>${esc(k === ' ' ? 'space' : k)} ×${c}</span>`).join('')}</div>` : ''}`; }
   const list = S.hana ? hanaList() : `<div class="sec"${land ? ' style="margin-top:0"' : ''}><h2>まちがえた問題 ${bad.length}</h2><span>${bad.length ? '押すと解説' : ''}</span></div>${bad.length ? bad.map(it => irow(nb, it, {st: `<b class="ng">${esc((log.find(l => l.id === it.id && !l.ok) || {}).how || '')}</b>`, plain: 1})).join('') : `<p class="empty">${n ? 'ありません。全問正解です。' : ''}</p>`}`;
   const redo = bad.length ? `<button class="gh" type="button" data-act="fix">${bad.length}${u}をやり直す</button>` : '';
   const home = `<button class="gh" type="button" data-act="home">${today1 ? S.hana && nx ? '今日はここまで' : '今日のページへ' : 'ノートにもどる'}</button>`;
-  const main = nx ? `<button class="btn" type="button" data-nb="${nx.nb.id}" data-act="run2" data-t="${nx.type}">${esc(same ? `つづける（のこり${same.rem}${u}）` : (S.hana ? '' : '次：') + btnLabel(nx))}</button>` : !today1 && (S.again || (S.up && S.up.again)) ? '<button class="btn" type="button" data-act="again">つづけて解く</button>' : '';
+  const main = nx ? `<button class="btn" type="button" data-nb="${nx.nb.id}" data-act="run2" data-t="${nx.type}">${ph(same ? `つづける｜（のこり${same.rem}${u}）` : (S.hana ? '' : '次：') + btnLabel(nx))}</button>` : !today1 && (S.again || (S.up && S.up.again)) ? '<button class="btn" type="button" data-act="again">つづけて解く</button>' : '';
   const btns = `<div class="stack">${main}<div style="display:grid;grid-template-columns:${redo && home ? 'repeat(2,minmax(0,1fr))' : '1fr'};gap:12px">${redo}${home}</div></div>`;
   $('#play').innerHTML = `<div style="height:${lay() === 'phone' ? 8 : 20}px;flex:none"></div>` + (land ? `<div class="leaves">${leaf(`<div style="margin:auto 0">${a}</div>`, 'l', btns)}${leaf(list, 'r')}</div>` : `<div class="leaves">${leaf(a + (S.hana ? '' : list))}</div><footer class="pfoot">${btns}</footer>`);
   setTimeout(() => { const h = $('#hana'); if (h) h.classList.remove('draw'); }, 2200);
@@ -384,6 +384,11 @@ function resultRender(){
 function hanaList(){ const a = madaList().filter(m => m.d === today()); return `<div class="sec" style="margin-top:0"><h2>今日「まだ」だった問題 ${a.length}</h2><span>${a.length ? '押すと解説' : ''}</span></div>${a.length ? a.slice(0, 60).map(x => irow(x.nb, x.it, {nb: 1, st: '', plain: 1})).join('') : '<p class="empty">ありません。全問できました。</p>'}`; }
 /* ある日に復習する数と時間（いまの記録から） */
 function dueCount(d){ let n = 0, s = 0; for (const nb of NBS) for (const id of recIds(nb)) if (rec(nb, id).due <= d){ n++; s += PACE[kindOf(nb)]; } return {n, s}; }
+/* あしたの復習がない日は、次に復習が来る日を出す */
+function nextDue(from){
+  let d = Infinity; for (const nb of NBS) for (const id of recIds(nb)){ const x = rec(nb, id).due; if (x > from && x < d) d = x; }
+  if (d === Infinity) return ''; const o = dayObj(d); return `<div class="kv"><span>つぎの復習</span><b>${o.m}月${o.d}日（${WD[o.w]}）・${dueCount(d).n}問</b></div>`;
+}
 ACT.run2 = b => { const nb = NB[b.dataset.nb], t = b.dataset.t; SES = null; runRow(nb, t); };
 ACT.again = () => { const f = SES.again || (SES.up && SES.up.again); SES = null; f(); };
 ACT.fix = () => { const S = SES, ids = [...new Set(S.log.filter(x => !x.ok).map(x => x.id))]; startSes(S.nb, shuffle(ids.map(id => itemOf(S.nb, id)).filter(Boolean)), {src: 'fix', up: S.up || S}); };

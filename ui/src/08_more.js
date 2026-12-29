@@ -125,7 +125,7 @@ function lsShow(){
   const now = $('#lsnow'), pill = $('#pillbox');
   if (now){
     const o = lsNow(), b = $('#lsplay'), j = $('#lsjump'); now.innerHTML = o.h; $('#lsbar').style.width = (o.p * 100).toFixed(1) + '%';
-    b.innerHTML = lsBtn(); b.disabled = RA.busy && !!RA.step; $('#lsnote').innerHTML = lsNote(); if (j && document.activeElement !== j) j.value = LS.recAt;
+    b.innerHTML = lsBtn(); $('#lsctl').classList.toggle('one', LS.src === 'rec' && !RA.el); b.disabled = RA.busy && !!RA.step; $('#lsnote').innerHTML = lsNote(); if (j && document.activeElement !== j) j.value = LS.recAt;
   }
   if (pill) pill.innerHTML = pillIn();
 }
@@ -143,7 +143,7 @@ PAGES.listen = {
     const R = LS.src === 'rec', o = lsNow();
     return phead('シス単 音声', at)
       + `<div class="lsnow" id="lsnow">${o.h}</div><div class="lsbar"><i id="lsbar" style="width:${(o.p * 100).toFixed(1)}%"></i></div>`
-      + `<div class="lsctl"><button class="gh" type="button" data-act="lsprev" aria-label="前の単語">${ic('prev', 24)}</button><button class="btn" type="button" data-act="lsplay" id="lsplay">${lsBtn()}</button><button class="gh" type="button" data-act="lsnext" aria-label="次の単語">${ic('next', 24)}</button></div><p class="lead" id="lsnote" style="margin-top:12px;font-size:14px">${lsNote()}</p>`
+      + `<div class="lsctl${R && !RA.el ? ' one' : ''}" id="lsctl"><button class="gh" type="button" data-act="lsprev" aria-label="前の単語">${ic('prev', 24)}</button><button class="btn" type="button" data-act="lsplay" id="lsplay">${lsBtn()}</button><button class="gh" type="button" data-act="lsnext" aria-label="次の単語">${ic('next', 24)}</button></div><p class="lead" id="lsnote" style="margin-top:12px;font-size:14px">${lsNote()}</p>`
       + (R ? `<div class="opt"><h2>番号から聞く</h2><div class="num"><input id="lsjump" type="number" inputmode="numeric" min="1" max="2027" value="${LS.recAt}" aria-label="聞きはじめる番号"><span>番</span><button class="gh" type="button" data-act="lsgo" style="min-height:48px">ここから聞く</button></div></div>`
         : `<div class="opt"><h2>聞く範囲</h2><div class="num"><input id="lsfrom" type="number" inputmode="numeric" min="1" max="2027" value="${LS.from}" aria-label="はじめの番号"><span>〜</span><input id="lsto" type="number" inputmode="numeric" min="1" max="2027" value="${LS.to}" aria-label="おわりの番号"><span>番</span></div></div><div class="opt"><h2>読む内容</h2>${lsSeg('mode', [['ej', '英語→意味'], ['e', '英語だけ'], ['eje', '英語→意味→例文']])}</div>`)
       + `<div class="opt"><h2>速さ</h2><div class="rate"><input id="lsrate" type="range" min="0.5" max="3" step="0.25" value="${LS.rate}" aria-label="速さ"><output id="lsratev">${LS.rate.toFixed(2)}倍</output></div></div>`
@@ -207,7 +207,7 @@ function weakUnits(){
 }
 function weakHTML(){
   const a = weakUnits(); if (!a.length) return '';
-  return `<div class="sec"><h2>苦手なところ</h2><span>押すと始まります</span></div>${a.map(x => `<button class="lrow" type="button" data-nb="${x.nb.id}" data-act="weakgo" data-v="${esc(x.u.id)}"><span>${esc(x.nb.id === 'sys' ? x.u.name + '番' : x.u.name)}<small>${esc(nbName(x.nb))}・まちがえたことのある${x.w}${x.nb.u}</small></span><span class="pc">${Math.round(x.p * 100)}%</span>${ic('play', 16)}</button>`).join('')}`;
+  return `<div class="sec"><h2>苦手なところ</h2><span>押すと始まります</span></div>${a.map(x => `<button class="lrow" type="button" data-nb="${x.nb.id}" data-act="weakgo" data-v="${esc(x.u.id)}"><span>${esc(x.nb.id === 'sys' ? x.u.name + '番' : x.u.name)}<small>${esc(nbName(x.nb))}・まちがえた${x.w}${x.nb.u}</small></span><span class="pc">${Math.round(x.p * 100)}%</span>${ic('play', 16)}</button>`).join('')}`;
 }
 ACT.weakgo = b => { const nb = NB[b.dataset.nb], u = DATA[nb.id].unit.get(b.dataset.v), p = u.items.filter(it => { const r = rec(nb, it.id); return r && r.ng; }); begin(nb, p, {label: u.name}); };
 const recSub = () => PROTO && PMODE === 's' ? '見本の記録です' : '';
