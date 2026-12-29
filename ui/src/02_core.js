@@ -86,7 +86,7 @@ const NBS = [
   {id:'sys',    sub:'eng',  kind:'voc',  t:'英語',  k:'シス単',   ch:'英', u:'語', f:'data/sys.json',        rk:'en-dojo-srs',     sk:'vocab-settings-sys', pre:'sys-'}
 ];
 const NB = Object.fromEntries(NBS.map(n => [n.id, n]));
-const TOTAL = Object.assign({'geo-b':1669, 'geo-k':981, 'info-b':720, 'info-k':346, 'chem-k':1298, 'koku-k':1126, en:1223, sys:2027}, store.json('dojo-n', {}));   // 読みこむ前に見せる数。問題が増えても合うように、読んだときの数を端末に覚えておく
+const TOTAL = Object.assign({'geo-b':1669, 'geo-k':981, 'info-b':720, 'info-k':346, 'chem-k':1353, 'koku-k':1126, en:1223, sys:2027}, store.json('dojo-n', {}));   // 読みこむ前に見せる数。問題が増えても合うように、読んだときの数を端末に覚えておく
 const nbName = nb => nb.kind === 'voc' ? nb.k : nb.t + ' ' + nb.k;
 const nbShort = nb => nb.kind === 'voc' ? nb.k : nb.kind === 'book' ? nb.t + 'の教科書' : nb.t;
 const FTXT = {
