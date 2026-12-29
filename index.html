@@ -57,8 +57,8 @@ header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;
 .settings{display:grid;grid-template-columns:1fr 1fr;gap:14px 26px}
 .opt{min-width:0}
 .opt.full{grid-column:1/-1}
-.opt>h3{font-size:13px;font-weight:700;color:var(--ink2);margin:0 0 6px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
-.opt>h3 small{font-weight:500}
+.opt>h3,#kChapBox>h3{font-size:13px;font-weight:700;color:var(--ink2);margin:0 0 6px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.opt>h3 small,#kChapBox>h3 small{font-weight:500}
 .seg{display:flex;gap:6px}
 .seg button{flex:1;min-width:0;border:2px solid var(--line);background:#fff;border-radius:10px;padding:7px 10px;font-size:15px;font-weight:700;cursor:pointer;text-align:left;line-height:1.3;touch-action:manipulation}
 .seg button span{display:block;font-size:11.5px;font-weight:500;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -851,6 +851,8 @@ body[data-sub=info][data-mode=geo]{--c:var(--geo)}
       </div></div>
     <div class="opt full hidden" id="kUnitBox"><h3>分野を選ぶ <small>押すたびに入れる・外すを切り替え</small></h3>
       <div class="kunits" id="kUnits"></div>
+      <div id="kChapBox" class="hidden"><h3 style="margin-top:16px">セミナー化学の章で選ぶ <small>章を選ぶと、分野の代わりに章でしぼります。もう一度押すと外れます</small></h3>
+      <div class="kunits" id="kChaps"></div></div>
       <div class="tdone"><button type="button" class="hb" id="kUnitClose">閉じる ▴</button></div></div>
     <div class="opt"><h3>問題の形</h3>
       <div class="seg" data-kgroup="kind">
@@ -1966,6 +1968,11 @@ KS = {v:1, units:KD.units.map(u => u.id), freq:'1', kind:'all', num:'20', due:fa
 try { Object.assign(KS, JSON.parse(store.get(SUB + '-kt-settings') || '{}') || {}); } catch(e){}
 KS.units = (KS.units || []).filter(u => KD.units.some(x => x.id === u));
 if (!KS.units.length) KS.units = KD.units.map(u => u.id);
+/* あとから増えた分野（add）は、それまで「全分野」を選んでいた人にだけ自動で足す */
+{ const all = KD.units.map(u => u.id), known = KS.known || KD.units.filter(u => !u.add).map(u => u.id);
+  if (known.every(u => KS.units.includes(u) || !all.includes(u))) KS.units = all;
+  KS.known = all; }
+KS.chaps = (KS.chaps || []).filter(c => (KD.chaps || []).some(x => x.id === c));
 KR = {};
 try { KR = JSON.parse(store.get(SUB + '-kt-stats') || '{}') || {}; } catch(e){}
 }
@@ -2018,29 +2025,35 @@ document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', async
 }));
 
 /* ----- スタート ----- */
+/* 範囲：章（KD.chaps があるデータだけ）を選んでいれば章で、なければ分野でしぼる */
+const kIn = q => KS.chaps.length ? KS.chaps.includes(q.s) : KS.units.includes(q.u);
 function kPool(){
-  return KI.filter(q => KS.units.includes(q.u) && q.f >= +KS.freq && kindOk(q, KS.kind) && (!KS.due || kDue(q)) && (!KS.weak || kWeak(q)));
+  return KI.filter(q => kIn(q) && q.f >= +KS.freq && kindOk(q, KS.kind) && (!KS.due || kDue(q)) && (!KS.weak || kWeak(q)));
 }
 let kUnitOpen = false;
 function renderKStart(){
   const T = SUBS[SUB];
   const lead = $('#kTitle').nextElementSibling; lead.dataset.std ??= lead.textContent; lead.textContent = T.kLead || lead.dataset.std;
   $('#kTitle').textContent = T.kTitle; $('#kFreqNote').textContent = T.kFreqNote; $('#kT3').textContent = T.t3; $('#kT2').textContent = T.t2;
-  const base = KI.filter(q => KS.units.includes(q.u) && kindOk(q, KS.kind));
+  const base = KI.filter(q => kIn(q) && kindOk(q, KS.kind));
   $('#kF3').textContent = `${base.filter(q => q.f >= 3).length}問`;
   $('#kF2').textContent = `${base.filter(q => q.f >= 2).length}問`;
   $('#kF1').textContent = `${base.length}問`;
   const selU = KD.units.filter(u => KS.units.includes(u.id)), allU = KD.units.filter(u => KI.some(q => q.u === u.id));
-  $('#kRangeTxt').innerHTML = !selU.length ? '分野が選ばれていません<small>「変更」から選んでください</small>'
+  const selC = (KD.chaps || []).filter(c => KS.chaps.includes(c.id));
+  $('#kRangeTxt').innerHTML = selC.length ? `${esc(selC.slice(0, 2).map(c => c.name).join('、'))}${selC.length > 2 ? ` ほか${selC.length - 2}章` : ''}<small>${KI.filter(kIn).length}問</small>`
+    : !selU.length ? '分野が選ばれていません<small>「変更」から選んでください</small>'
     : selU.length >= allU.length ? `全分野<small>${allU.length}分野・${KI.length}問</small>`
     : `${esc(selU.slice(0, 2).map(u => u.name).join('・'))}${selU.length > 2 ? ` ほか${selU.length - 2}分野` : ''}<small>${KI.filter(q => KS.units.includes(q.u)).length}問</small>`;
   $('#kRangeBtn').textContent = kUnitOpen ? '閉じる ▴' : '変更 ▸';
   $('#kRangeBtn').classList.toggle('on', kUnitOpen);
   $('#kUnitBox').classList.toggle('hidden', !kUnitOpen);
-  $('#kUnits').innerHTML = `<button data-u="__all" class="${KS.units.length === KD.units.length ? 'on' : ''}">すべて</button>` + KD.units.map(u => {
+  $('#kUnits').innerHTML = `<button data-u="__all" class="${!selC.length && KS.units.length === KD.units.length ? 'on' : ''}">すべて</button>` + KD.units.map(u => {
     const n = KI.filter(q => q.u === u.id).length;
-    return `<button data-u="${esc(u.id)}" class="${KS.units.includes(u.id) ? 'on' : ''}" ${n ? '' : 'disabled'}>${esc(u.name)}<span class="n">${n ? n + '問' : '準備中'}</span></button>`;
+    return `<button data-u="${esc(u.id)}" class="${!selC.length && KS.units.includes(u.id) ? 'on' : ''}" ${n ? '' : 'disabled'}>${esc(u.name)}<span class="n">${n ? n + '問' : '準備中'}</span></button>`;
   }).join('');
+  $('#kChapBox').classList.toggle('hidden', !(KD.chaps || []).length);
+  $('#kChaps').innerHTML = (KD.chaps || []).map(c => `<button data-c="${esc(c.id)}" class="${KS.chaps.includes(c.id) ? 'on' : ''}">${esc(c.name)}<span class="n">${KI.filter(q => q.s === c.id).length}問</span></button>`).join('');
   document.querySelectorAll('.seg[data-kgroup]').forEach(seg => seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === String(KS[seg.dataset.kgroup]))));
   $('#kDue').checked = KS.due; $('#kWeak').checked = KS.weak; $('#kCard').checked = KS.card; $('#kImg').checked = KS.img !== false;
   $('#kImg').closest('label').classList.toggle('hidden', !KI.some(q => q.img));
@@ -2055,8 +2068,14 @@ function renderKStart(){
 $('#kUnits').addEventListener('click', e => {
   const b = e.target.closest('button[data-u]'); if (!b || b.disabled) return;
   const all = KD.units.filter(u => KI.some(q => q.u === u.id)).map(u => u.id);
-  if (b.dataset.u === '__all') KS.units = KS.units.length >= all.length ? [] : all;
+  if (KS.chaps.length){ KS.chaps = []; KS.units = b.dataset.u === '__all' ? all : [b.dataset.u]; }   // 章から分野の選び方に戻す
+  else if (b.dataset.u === '__all') KS.units = KS.units.length >= all.length ? [] : all;
   else KS.units = KS.units.includes(b.dataset.u) ? KS.units.filter(x => x !== b.dataset.u) : [...KS.units, b.dataset.u];
+  saveKS(); renderKStart();
+});
+$('#kChaps').addEventListener('click', e => {
+  const b = e.target.closest('button[data-c]'); if (!b) return; const c = b.dataset.c;
+  KS.chaps = KS.chaps.includes(c) ? KS.chaps.filter(x => x !== c) : [...KS.chaps, c];
   saveKS(); renderKStart();
 });
 document.querySelectorAll('.seg[data-kgroup]').forEach(seg => seg.addEventListener('click', e => {
