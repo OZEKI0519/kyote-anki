@@ -123,6 +123,7 @@ const numTxt = nb => setOf(nb).num === 'all' ? 'ぜんぶ' : (setOf(nb).num || 2
 function rangeTxt(nb){
   const S = setOf(nb), D = DATA[nb.id];
   if (nb.kind === 'voc' && S.from) return `${S.from}〜${S.to || S.from}番`;
+  const ch = selChaps(nb); if (ch.length) return ch.slice(0, 2).map(c => c.name).join('、') + (ch.length > 2 ? ` ほか${ch.length - 2}章` : '');
   const a = selUnits(nb); if (a.length === D.units.length) return nb.kind === 'voc' ? 'ぜんぶの範囲' : nb.kind === 'kt' ? 'ぜんぶの分野' : 'ぜんぶの範囲';
   if (!a.length) return '範囲がえらばれていません';
   return a.slice(0, 2).map(u => unitName(nb, u).replace(/^[\dA-Z]+ /, '')).join('・') + (a.length > 2 ? ` ほか${a.length - 2}` : '');
@@ -138,9 +139,11 @@ function howTxt(nb){
 }
 const segLv = (c, T) => `<div class="seg4" role="img" aria-label="定着${c[3]}、覚えた${c[2]}、まだ${c[1]}、これから${c[0]}">${[3, 2, 1, 0].filter(i => c[i]).map(i => `<i class="l${i}" style="flex:${c[i]} 0 0"></i>`).join('')}</div>`;
 const CHOPEN = {};
+const CHAPT = 'セミナー化学の章', byChap = nb => DATA[nb.id].chaps.length > 0 && setOf(nb).by === 'chap';
 function unitRows(nb){
   const D = DATA[nb.id];
   const row = (u, cls = '') => { const c = levels(nb, u.items), n = c[2] + c[3], T = u.items.length; return `<button class="urow ${cls}" type="button" data-act="unit" data-v="${esc(u.id)}"><span class="n">${esc(nb.id === 'sys' ? u.name + '番' : u.name)}${u.pg ? `<small>${esc(u.pg)}</small>` : ''}</span><span class="m"><i style="width:${n / T * 100}%"></i></span><span class="k">${n}／${T}</span>${ic('play', 16)}</button>`; };
+  if (byChap(nb)) return D.chaps.map(c => row({id: 'c:' + c.id, name: c.name, items: c.items})).join('');
   if (nb.kind !== 'book') return D.units.map(u => row(u)).join('');
   // 教科書：編 → 章（押すと開く）→ 節（押すと始まる）
   let last = null; const seen = {}; for (const id of recIds(nb)){ const r = rec(nb, id), it = itemOf(nb, id); if (it && (!last || lastDay(r) > last.d)) last = {d: lastDay(r), s: it.s}; }
@@ -167,14 +170,15 @@ PAGES.note = {
     return head + segLv(c) + `<div class="lv">${[3, 2, 1, 0].map(i => `<span><i class="l${i}"></i>${LV[i]}<b>${comma(c[i])}</b></span>`).join('').replace(/<span><i class="l(\d)"><\/i>(.*?)<b>(.*?)<\/b><\/span>/g, '<div><span><i class="l$1"></i>$2</span><b>$3</b></div>')}</div>`
       + `<div class="setbox"><div class="top"><p>${esc(h[0])}<small>${esc(h[1])}</small></p><button class="gh" type="button" data-act="go" data-v="how:${id}">${ic('gear', 20)}変える</button></div><button class="btn" type="button" data-act="begin" data-nb="${id}">はじめる</button></div>`
       + (c[1] || due ? `<div class="bar2">${due ? `<button class="gh" type="button" data-act="quick" data-v="due">復習の日 ${due}${nb.u}</button>` : ''}${c[1] ? `<button class="gh" type="button" data-act="quick" data-v="weak">「まだ」だけ ${c[1]}${nb.u}</button>` : ''}</div>` : '')
-      + `<div class="sec"><h2>${nb.kind === 'kt' ? '分野' : '範囲'}をえらんで始める</h2><span>覚えた／全部</span></div>${unitRows(nb)}`
+      + `<div class="sec"><h2>${byChap(nb) ? '章' : nb.kind === 'kt' ? '分野' : '範囲'}をえらんで始める</h2><span>覚えた／全部</span></div>${D.chaps.length ? `<div class="segb fit two">${[['', '分野'], ['chap', CHAPT]].map(([v, l]) => `<button type="button" data-act="nby" data-v="${v}" aria-pressed="${(setOf(nb).by || '') === v}">${l}</button>`).join('')}</div>` : ''}${unitRows(nb)}`
       + (id === 'sys' ? `<button class="tape" type="button" data-act="go" data-v="listen">${ic('sound', 28)}<span class="tx"><b>シス単 音声</b><small>${comma(LS.recAt)}番から聞く</small></span>${ic('chev', 22)}</button>` : '');
   }
 };
 const paneNb = b => NB[b.closest('[data-page]').dataset.page.split(':')[1]];
 ACT.chap = b => { const s = CHOPEN[paneNb(b).id]; s.has(b.dataset.v) ? s.delete(b.dataset.v) : s.add(b.dataset.v); render(); };
 /* 範囲の行：ほかの設定はそのままで、その範囲だけを始める（合う問題がなければ、頻度などを外す） */
-ACT.unit = b => { const nb = paneNb(b), u = [b.dataset.v]; let p = poolOf(nb, u); if (!p.length) p = DATA[nb.id].unit.get(u[0]).items; begin(nb, p, {units: u, label: unitName(nb, u[0])}); };
+ACT.unit = b => { const nb = paneNb(b), u = [b.dataset.v]; let p = poolOf(nb, u); const c = DATA[nb.id].chaps.find(c => 'c:' + c.id === u[0]); if (!p.length) p = (c || DATA[nb.id].unit.get(u[0])).items; begin(nb, p, {units: u, label: c ? c.name : unitName(nb, u[0])}); };
+ACT.nby = b => { const nb = paneNb(b); setOf(nb).by = b.dataset.v; saveSet(nb); refocus(b, `[data-act=nby][data-v="${b.dataset.v}"]`); };
 ACT.begin = b => { const nb = NB[b.dataset.nb], p = poolOf(nb); if (!p.length){ toast('合う問題がありません。「変える」で条件をゆるめてください。'); return; } begin(nb, p, {}); };
 ACT.quick = b => { const nb = paneNb(b), w = b.dataset.v, p = DATA[nb.id].items.filter(it => { const r = rec(nb, it.id); return w === 'due' ? isDue(r) : r && r.last === 0; }); begin(nb, p, {label: w === 'due' ? '復習の日' : '「まだ」だけ'}); };
 function begin(nb, pool, o){
@@ -189,8 +193,8 @@ const numBox = (nb, l) => `<div class="opt"><h2>${l}</h2><div class="num"><input
 let rngOpen = false;
 function rangeBox(nb){
   const D = DATA[nb.id], sel = new Set(selUnits(nb)), all = D.units, n = all.filter(u => sel.has(u.id)).reduce((s, u) => s + u.items.length, 0), S = setOf(nb), useNo = nb.kind === 'voc' && S.from;
-  const st = us => { const k = us.filter(u => sel.has(u.id)).length; return k === us.length ? 'true' : k ? 'mixed' : 'false'; };
-  const box = (us, id, l, c, cls = '') => `<button class="chk ${cls}" type="button" role="checkbox" aria-checked="${useNo ? 'false' : st(us)}" data-act="hrng" data-v="${esc(id)}"><span>${esc(l)}</span><small>${c}${nb.u}</small></button>`;
+  const chs = selChaps(nb), off = useNo || chs.length > 0, st = us => { const k = us.filter(u => sel.has(u.id)).length; return k === us.length ? 'true' : k ? 'mixed' : 'false'; };
+  const box = (us, id, l, c, cls = '') => `<button class="chk ${cls}" type="button" role="checkbox" aria-checked="${off ? 'false' : st(us)}" data-act="hrng" data-v="${esc(id)}"><span>${esc(l)}</span><small>${c}${nb.u}</small></button>`;
   let list = '';
   if (rngOpen){
     list = box(all, '*', 'ぜんぶ', D.items.length);
@@ -198,8 +202,9 @@ function rangeBox(nb){
       const seen = {};
       for (const u of all){ for (const [d, p] of u.path.entries()) if (!seen[p.id]){ seen[p.id] = 1; const us = all.filter(x => x.path.includes(p)); list += box(us, 'p:' + p.id, p.name, us.reduce((s, x) => s + x.items.length, 0), d ? 'in' : ''); } list += `<div style="padding-left:${u.path.length > 1 ? 26 : 0}px">${box([u], u.id, u.name, u.items.length, 'in')}</div>`; }
     } else list += all.map(u => box([u], u.id, nb.id === 'sys' ? u.name + '番' : u.name, u.items.length)).join('');
+    if (D.chaps.length) list += `<h3 class="chh">${CHAPT}でえらぶ<small>章をえらぶと、分野の代わりに章でしぼります</small></h3>` + D.chaps.map(c => `<button class="chk" type="button" role="checkbox" aria-checked="${chs.includes(c)}" data-act="hchap" data-v="${esc(c.id)}"><span>${esc(c.name)}</span><small>${c.items.length}${nb.u}</small></button>`).join('');
   }
-  return `<div class="opt"><h2>${nb.kind === 'kt' ? '分野' : '範囲'}</h2><button class="lrow" type="button" data-act="hopen" aria-expanded="${rngOpen}" style="border:2px solid var(--line2);border-radius:12px;padding:8px 12px"><span>${esc(rangeTxt(nb))}<small>${useNo ? D.items.filter(it => it.n >= S.from && it.n <= (S.to || S.from)).length : comma(n)}${nb.u}</small></span>${ic(rngOpen ? 'up' : 'down', 22)}</button>${list ? `<div style="padding:6px 4px 0">${list}</div>` : ''}
+  return `<div class="opt"><h2>${nb.kind === 'kt' ? '分野' : '範囲'}</h2><button class="lrow" type="button" data-act="hopen" aria-expanded="${rngOpen}" style="border:2px solid var(--line2);border-radius:12px;padding:8px 12px"><span>${esc(rangeTxt(nb))}<small>${useNo ? D.items.filter(it => it.n >= S.from && it.n <= (S.to || S.from)).length : comma(chs.length ? chs.reduce((s, c) => s + c.items.length, 0) : n)}${nb.u}</small></span>${ic(rngOpen ? 'up' : 'down', 22)}</button>${list ? `<div style="padding:6px 4px 0">${list}</div>` : ''}
     ${nb.id === 'sys' ? `<div class="num" style="margin-top:10px"><input type="number" inputmode="numeric" min="1" max="2027" id="hfrom" value="${S.from || ''}" placeholder="1" aria-label="はじめの番号"><span>〜</span><input type="number" inputmode="numeric" min="1" max="2027" id="hto" value="${S.to || ''}" placeholder="2027" aria-label="おわりの番号"><span>番</span></div>` : ''}</div>`;
 }
 PAGES.how = {
@@ -217,7 +222,7 @@ PAGES.how = {
       if (S.style !== 'card') h += `<div class="opt"><h2>打ち方</h2>${segb('input', S.input, [['touch', '入力らん', 'スマホ・タブレット'], ['key', 'キーボード', 'ローマ字で打つ']])}</div>`;
       h += `<div class="opt">${sw('due', S.due, '復習の日の問題だけ', dueN + '問')}${sw('weak', S.weak, '「まだ」の問題だけ', wkN + '問')}${S.style !== 'card' ? sw('detail', S.detail, '打ち終わったら解説を出す') : ''}${sw('book', S.book, '教科書の順に出す', 'オフのときは、まぜて出す')}</div>`;
     } else if (nb.kind === 'kt'){
-      const F = FTXT[nb.sub], k = f => D.items.filter(q => selUnits(nb).includes(q.u) && kindOk(nb, q, S.kind) && q.f >= f).length;
+      const F = FTXT[nb.sub], inR = inRange(nb), k = f => D.items.filter(q => inR(q) && kindOk(nb, q, S.kind) && q.f >= f).length;
       h += rangeBox(nb)
         + `<div class="opt"><h2>出る回数<small class="bl">${esc(F.note)}</small></h2>${segb('freq', S.freq, [['3', F.t3, k(3) + '問'], ['2', F.t2, k(2) + '問'], ['1', 'すべて', k(1) + '問']])}</div>`
         + `<div class="opt"><h2>問題の形</h2>${segb('kind', S.kind, [['all', 'まぜる'], ['sel', 'えらぶ', '正誤・4択'], ['qa', '一問一答', '思い出す']])}</div>` + numBox(nb, '1回の問題数')
@@ -243,10 +248,11 @@ ACT.hopen = b => { rngOpen = !rngOpen; refocus(b, '[data-act=hopen]'); };
 ACT.hrng = b => {
   const nb = paneNb(b), S = setOf(nb), D = DATA[nb.id], all = D.units.map(u => u.id), v = b.dataset.v, wasNo = nb.kind === 'voc' && S.from;
   const ids = v === '*' ? all : v.startsWith('p:') ? D.units.filter(u => u.path.some(p => p.id === v.slice(2))).map(u => u.id) : [v];
-  const cur = new Set(wasNo ? [] : selUnits(nb)); if (wasNo) S.from = S.to = null;
+  const wasCh = selChaps(nb).length, cur = new Set(wasNo || wasCh ? [] : selUnits(nb)); if (wasNo) S.from = S.to = null; if (wasCh) S.chaps = [];
   const on = ids.every(i => cur.has(i)); ids.forEach(i => on ? cur.delete(i) : cur.add(i));
-  S[rngKey(nb)] = all.filter(i => cur.has(i)); saveSet(nb); refocus(b, `[data-act=hrng][data-v="${CSS.escape(v)}"]`);
+  S[rngKey(nb)] = cur.size === all.length ? null : all.filter(i => cur.has(i)); saveSet(nb); refocus(b, `[data-act=hrng][data-v="${CSS.escape(v)}"]`);
 };
+ACT.hchap = b => { const nb = paneNb(b), S = setOf(nb), v = b.dataset.v, a = selChaps(nb).map(c => c.id); S.chaps = a.includes(v) ? a.filter(x => x !== v) : [...a, v]; saveSet(nb); refocus(b, `[data-act=hchap][data-v="${CSS.escape(v)}"]`); };
 function refocus(b, sel){ const pg = b.closest('[data-page]').dataset.page; render(); const x = $(`[data-page="${pg}"] ${sel}`); if (x) x.focus({preventScroll: true}); }
 
 /* ========== 一覧 ========== */
@@ -257,7 +263,8 @@ const lf = id => LF[id] ??= {q: '', u: '', lv: 'all', imp: 'all', sheet: false, 
 function listOf(nb, T){
   if (T) return LISTIDS.ids.map(id => itemOf(nb, id)).filter(Boolean);
   const F = lf(nb.id), base = F.q.trim() ? findIn(nb, F.q).sort(byPos(nb)) : itemsOf(nb);
-  return base.filter(it => (!F.u || unitKey(nb, it) === F.u) && (F.lv === 'all' || (F.lv === '2' ? lvOf(rec(nb, it.id)) >= 2 : lvOf(rec(nb, it.id)) === +F.lv)) && (nb.kind !== 'book' || impOk(it, F.imp)) && (nb.kind !== 'kt' || F.imp === 'all' || it.f >= +F.imp));
+  const inR = F.u ? inRange(nb, [F.u]) : () => true;
+  return base.filter(it => inR(it) && (F.lv === 'all' || (F.lv === '2' ? lvOf(rec(nb, it.id)) >= 2 : lvOf(rec(nb, it.id)) === +F.lv)) && (nb.kind !== 'book' || impOk(it, F.imp)) && (nb.kind !== 'kt' || F.imp === 'all' || it.f >= +F.imp));
 }
 PAGES.list = {
   nb: a => a,
@@ -266,7 +273,7 @@ PAGES.list = {
     const today1 = at.name === 'tlist' && LISTIDS;
     return {body: phead(today1 ? today1.title : '一覧', {root: 0}, `<button class="gh sheetb${F.sheet ? ' on' : ''}" type="button" data-act="lsheet" aria-pressed="${F.sheet}">赤シート</button>`, esc(nbName(nb)))
       + (today1 ? '' : `<div class="srch">${ic('find', 22)}<input id="lq" type="search" value="${esc(F.q)}" placeholder="${nb.kind === 'voc' ? '英語・日本語・番号' : 'ことばでさがす'}" aria-label="この一覧からさがす" autocomplete="off"></div>
-        <div class="bar2"><select class="slc" id="lu" aria-label="範囲"><option value="">${nb.kind === 'kt' ? '分野' : '範囲'}</option>${DATA[id].units.map(u => `<option value="${esc(u.id)}"${F.u === u.id ? ' selected' : ''}>${esc(nb.kind === 'book' ? unitFull(nb, u.id) : nb.id === 'sys' ? u.name + '番' : u.name)}</option>`).join('')}</select>
+        <div class="bar2"><select class="slc" id="lu" aria-label="範囲"><option value="">${nb.kind === 'kt' ? '分野' : '範囲'}</option>${DATA[id].units.map(u => `<option value="${esc(u.id)}"${F.u === u.id ? ' selected' : ''}>${esc(nb.kind === 'book' ? unitFull(nb, u.id) : nb.id === 'sys' ? u.name + '番' : u.name)}</option>`).join('')}${DATA[id].chaps.length ? `<optgroup label="${CHAPT}">${DATA[id].chaps.map(c => `<option value="c:${esc(c.id)}"${F.u === 'c:' + c.id ? ' selected' : ''}>${esc(c.name)}</option>`).join('')}</optgroup>` : ''}</select>
         <select class="slc" id="ll" aria-label="覚えぐあい">${LV_F.map(([v, l]) => `<option value="${v}"${F.lv === v ? ' selected' : ''}>${v === 'all' ? '覚えぐあい' : l}</option>`).join('')}</select>
         ${nb.kind === 'voc' ? '' : `<select class="slc" id="li" aria-label="${nb.kind === 'book' ? '重要度' : '出る回数'}">${(nb.kind === 'book' ? [['all', '重要度'], ['D', '最重要だけ'], ['DB', '太字すべて']] : [['all', '出る回数'], ['3', FTXT[nb.sub].t3], ['2', FTXT[nb.sub].t2]]).map(([v, l]) => `<option value="${v}"${F.imp === v ? ' selected' : ''}>${l}</option>`).join('')}</select>`}</div>`)
       + (nb.kind === 'voc' && F.sheet ? `<div class="bar2"><div class="segb fit" style="width:100%">${[['', '意味をかくす'], ['1', '英語をかくす']].map(([v, l]) => `<button type="button" data-act="lrev" data-v="${v}" aria-pressed="${F.rev === !!v}">${l}</button>`).join('')}</div></div>` : '')

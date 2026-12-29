@@ -100,18 +100,21 @@ const FTXT = {
 const DATA = {}, LOADING = {};
 function loadNb(nb){
   return LOADING[nb.id] ??= getData(nb.f).then(o => {
-    const src = nb.kind === 'book' ? o[nb.sub] : o, D = {items: src.items, byId: new Map(), pos: new Map(), units: [], raw: src};
+    const src = nb.kind === 'book' ? o[nb.sub] : o, D = {items: src.items, byId: new Map(), pos: new Map(), units: [], chaps: [], raw: src};
     src.items.forEach((it, i) => { D.byId.set(it.id, it); D.pos.set(it.id, i); });
     if (nb.kind === 'book'){
       const walk = (ns, path) => ns.forEach(n => n.ch ? walk(n.ch, [...path, n]) : D.units.push({id:n.id, name:n.name, pg:n.pg, path}));
       walk(src.tree, []); D.topics = src.topics; D.tree = src.tree;
-    } else if (nb.kind === 'kt') D.units = src.units.map(u => ({id:u.id, name:u.name}));
+    } else if (nb.kind === 'kt'){
+      D.units = src.units.map(u => ({id:u.id, name:u.name}));
+      D.chaps = (src.chaps || []).map(c => ({id:c.id, name:c.name, items:src.items.filter(q => q.s === c.id)})).filter(c => c.items.length);   // 問題集の章（化学だけ）
+    }
     else D.units = src.units.map(u => ({id:u, name:u}));
     const by = {}; for (const it of src.items) (by[unitKey(nb, it)] ??= []).push(it);
     D.units.forEach(u => { u.items = by[u.id] || []; });
     D.units = D.units.filter(u => u.items.length);
     D.unit = new Map(D.units.map(u => [u.id, u]));
-    return DATA[nb.id] = D;
+    DATA[nb.id] = D; if (nb.kind === 'kt') newUnits(nb); return D;
   }).catch(e => { delete LOADING[nb.id]; throw e; });
 }
 const unitKey = (nb, it) => nb.kind === 'book' ? it.s : it.u;
@@ -225,7 +228,7 @@ function setOf(nb){
   if (nb.kind === 'book'){
     if (o.v !== 2){ delete o.style; delete o.secs; o.v = 2; }
     d = {v:2, style:'hide', time:'all', imp:'all', weak:false, due:false, num:'20', detail:true, book:false, input: TOUCH ? 'touch' : 'key', secs:null};
-  } else if (nb.kind === 'kt') d = {v:1, units:null, freq:'1', kind:'all', num:'20', due:false, weak:false, card:true, img:true};
+  } else if (nb.kind === 'kt') d = {v:1, units:null, chaps:[], freq:'1', kind:'all', num:'20', due:false, weak:false, card:true, img:true};
   else {
     d = {units:null, from:null, to:null, dir:'fwd', num:'20', due:false, weak:false, say:true, order:nb.id === 'sys'};
     // 前のアプリの最初の範囲（シス単 1〜100、共テ英単語の最初の3つ）のままなら、全範囲に広げる（1回だけ）
@@ -242,16 +245,28 @@ function selUnits(nb){
   return all.filter(u => s.includes(u));
 }
 
+/* あとから増えた分野（add）は、それまで全部の分野を選んでいた人にだけ足す */
+function newUnits(nb){
+  const S = setOf(nb), us = DATA[nb.id].raw.units, all = us.map(u => u.id), known = S.known || us.filter(u => !u.add).map(u => u.id);
+  if (S.units && known.every(u => S.units.includes(u) || !all.includes(u))) S.units = null; S.known = all;
+}
+/* 範囲に入っているか。問題集の章を選んでいれば章で、なければ分野でしぼる（1つだけ始めるときの章は c:番号） */
+const selChaps = nb => DATA[nb.id].chaps.filter(c => (setOf(nb).chaps || []).includes(c.id));
+function inRange(nb, units){
+  const ch = units ? units.filter(u => u.startsWith('c:')).map(u => u.slice(2)) : selChaps(nb).map(c => c.id), s = new Set(ch.length ? ch : units || selUnits(nb));
+  return ch.length ? it => s.has(it.s) : it => s.has(unitKey(nb, it));
+}
+
 /* 出し方に合う問題 */
 const impOk = (it, imp) => imp === 'all' || (imp === 'D' ? it.i === 'D' : it.i !== 'L');
 const RECALL = nb => nb.sub === 'koku';   // 4択の問題も「自分で思い出す」形で出せる科目
 const kindOk = (nb, q, k) => k === 'all' || (k === 'qa' ? q.ty === 'qa' || (RECALL(nb) && q.ty === 'choice4') : q.ty !== 'qa' && q.ty !== 'order');
 const isDue = r => !!r && r.due <= today();
 function poolOf(nb, units, loose){
-  const S = setOf(nb), D = DATA[nb.id], set = new Set(units || selUnits(nb));
+  const S = setOf(nb), D = DATA[nb.id], inR = inRange(nb, units);
   return D.items.filter(it => {
     if (nb.kind === 'voc' && !units && S.from){ if (!(it.n >= S.from && it.n <= (S.to || S.from))) return false; }
-    else if (!set.has(unitKey(nb, it))) return false;
+    else if (!inR(it)) return false;
     if (nb.kind === 'book' && !impOk(it, S.imp)) return false;
     if (nb.kind === 'kt' && (it.f < +S.freq || !kindOk(nb, it, S.kind))) return false;
     if (loose) return true;

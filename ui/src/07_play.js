@@ -233,7 +233,8 @@ function typeInit(){
   const S = SES; Object.assign(S, {run: false, correct: 0, miss: 0, words: 0, keys: {}, perfect: 0, hints: 0, gives: 0, wi: 0, card: null, t0: 0});
   const go2 = () => { S.run = true; S.t0 = performance.now(); S.qt = S.t0; nextItem(); if (S.limit) requestAnimationFrame(tick); };
   if (!S.limit) return go2();
-  $('#play').innerHTML = pbar(0, S.list.length, 1) + `<div class="leaves"><section class="leaf"><div class="count3" id="c3" aria-live="polite">3</div></section></div>`;
+  $('#play').innerHTML = pbar(0, S.list.length, 1) + `<div class="leaves"><section class="leaf"><div class="count3" id="c3" aria-live="polite">3</div>${setOf(S.nb).input === 'touch' ? '<input class="vh" id="tin" type="text" inputmode="text" autocomplete="off" aria-label="まもなく始まります">' : ''}</section></div>`;
+  if ($('#tin')) try { $('#tin').focus({preventScroll: true}); } catch(e){}   // iPhoneは、押した直後に選ばないとキーボードが出ない
   let n = 3; const st = () => { if (SES !== S) return; if (--n){ $('#c3').textContent = n; S.timer = setTimeout(st, 600); } else go2(); }; S.timer = setTimeout(st, 600);
 }
 function nextItem(){
@@ -258,13 +259,20 @@ function typeRender(relay){
   const it = S.item, touch = V.input === 'touch', [a, b] = it.q.split('＿＿');
   const q = `<p class="meta">${esc(unitFull(S.nb, it.s))}　p.${it.p}</p><p class="tq${it.q.length > 60 ? ' l' : ''}" id="tq">${esc(a)}<span class="blank" id="blank"></span>${esc(b || '')}</p><p class="alt" id="alt"></p>`;
   const w = `<div class="kana" id="kana"></div>${touch ? '' : '<div class="roma" id="roma"></div>'}${touch ? '<input class="tin" id="tin" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="ひらがなで打つ" aria-label="答えをひらがなで打つ">' : ''}<div class="help" id="help"></div><p class="ime" id="ime" hidden>日本語入力がオンになっています。半角英数に切りかえてください。</p>`;
-  $('#play').innerHTML = bar + `<div class="leaves">${L === 'land' ? leaf(q, 'l') + leaf(`<div>${w}</div>`, 'r') : leaf(q + w)}</div>`;
+  const drop = swapPlay(bar + `<div class="leaves">${L === 'land' ? leaf(q, 'l') + leaf(`<div>${w}</div>`, 'r') : leaf(q + w)}</div>`);
   typeFill();
   const t = $('#tin'); if (t){
     t.addEventListener('input', touchInput); for (const ev of ['compositionupdate', 'compositionend']) t.addEventListener(ev, () => setTimeout(touchInput, 0));
     t.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing){ e.preventDefault(); touchInput(); } });
     try { t.focus({preventScroll: true}); } catch(e){}
   }
+  drop();
+}
+/* 続けて打つときは、新しい入力らんに移ってから、前の画面を消す（キーボードが閉じないように） */
+function swapPlay(html){
+  const p = $('#play'), t = $('#tin'); if (!t || document.activeElement !== t){ p.innerHTML = html; return () => {}; }
+  const old = [...p.childNodes]; for (const e of p.querySelectorAll('[id]')) e.removeAttribute('id');
+  p.insertAdjacentHTML('beforeend', html); return () => old.forEach(n => n.remove());
 }
 /* 文字を打つ画面では、キーボードをのぞいた高さに合わせる（入力らんがかくれないように） */
 const VV = window.visualViewport;
