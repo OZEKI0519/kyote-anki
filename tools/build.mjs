@@ -1,10 +1,11 @@
-// 非公開の元データ（問題・画像のJSON）を暗号化して enc/ に書き出し、index.html をコピーする。
+// 非公開の元データ（問題・画像のJSON）を暗号化して enc/ に書き出し、index.html を ui/src から組み立てる。
 // 使い方: KYOTE_PW='パスワード' node tools/build.mjs <元データのフォルダ>
-//   元データのフォルダ: index.html と data/（geo.json, kyote.json, en.json, kkp/*.json, audio/*.part＝音声を分割したもの）
+//   元データのフォルダ: data/（geo.json, kyote.json, en.json, kkp/*.json, audio/*.part＝音声を分割したもの）
 // 元データはこのリポジトリに入れない（公開されるため）。
 import {webcrypto as crypto} from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import {execFileSync} from 'node:child_process';
 
 const src = process.argv[2], pw = process.env.KYOTE_PW;
 if (!src || !pw) { console.error('KYOTE_PW=... node tools/build.mjs <src>'); process.exit(1); }
@@ -63,5 +64,7 @@ let check;
 try { const m = JSON.parse(fs.readFileSync(metaPath, 'utf8')); if (Buffer.from(m.salt, 'base64').equals(Buffer.from(salt))) check = Buffer.from(m.check, 'base64'); } catch (e) {}
 check ??= await enc(key, new TextEncoder().encode('kyote-anki-ok'));
 fs.writeFileSync(metaPath, JSON.stringify({v: 1, salt: b64(salt), iter: ITER, check: b64(check), mac: macs}));
-fs.copyFileSync(path.join(src, 'index.html'), path.join(root, 'index.html'));
+// 画面の元はこのリポジトリの ui/src。元データのフォルダにある index.html は使わない（前の画面にもどってしまうのを防ぐ）
+const {KYOTE_PW, ...env} = process.env;
+execFileSync(process.execPath, [path.join(root, 'ui/build.mjs'), path.join(root, 'index.html')], {stdio: 'inherit', env});
 console.log(`暗号化 ${files.length}ファイル（作り直し ${changed}）→ enc/`);

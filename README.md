@@ -32,7 +32,7 @@ node ui/build.mjs index.html
 `index.html` か `enc/` を変えたら、`sw.js` の `CACHE` の番号を1つ上げます。
 
 ## データの更新
-元データ（`index.html` と `data/`）を手元のフォルダに用意して、次を実行します。`index.html` には、上で組み立てたものを入れておきます（このフォルダの `index.html` が、公開する `index.html` にそのまま写されます）。
+元データ（`data/`）を手元のフォルダに用意して、次を実行します。`index.html` も、同時に `ui/src/` から組み立て直します。
 ```
 KYOTE_PW='パスワード' node tools/build.mjs <元データのフォルダ>
 ```
