@@ -86,7 +86,7 @@ const NBS = [
   {id:'sys',    sub:'eng',  kind:'voc',  t:'英語',  k:'シス単',   ch:'英', u:'語', f:'data/sys.json',        rk:'en-dojo-srs',     sk:'vocab-settings-sys', pre:'sys-'}
 ];
 const NB = Object.fromEntries(NBS.map(n => [n.id, n]));
-const TOTAL = {'geo-b':1669, 'geo-k':981, 'info-b':720, 'info-k':346, 'chem-k':1072, 'koku-k':1126, en:1223, sys:2027};   // 読みこむ前に使う数
+const TOTAL = Object.assign({'geo-b':1669, 'geo-k':981, 'info-b':720, 'info-k':346, 'chem-k':1298, 'koku-k':1126, en:1223, sys:2027}, store.json('dojo-n', {}));   // 読みこむ前に見せる数。問題が増えても合うように、読んだときの数を端末に覚えておく
 const nbName = nb => nb.kind === 'voc' ? nb.k : nb.t + ' ' + nb.k;
 const nbShort = nb => nb.kind === 'voc' ? nb.k : nb.kind === 'book' ? nb.t + 'の教科書' : nb.t;
 const FTXT = {
@@ -114,7 +114,8 @@ function loadNb(nb){
     D.units.forEach(u => { u.items = by[u.id] || []; });
     D.units = D.units.filter(u => u.items.length);
     D.unit = new Map(D.units.map(u => [u.id, u]));
-    DATA[nb.id] = D; if (nb.kind === 'kt') newUnits(nb); return D;
+    DATA[nb.id] = D; if (TOTAL[nb.id] !== D.items.length){ TOTAL[nb.id] = D.items.length; store.set('dojo-n', JSON.stringify(TOTAL)); }
+    if (nb.kind === 'kt') newUnits(nb); return D;
   }).catch(e => { delete LOADING[nb.id]; throw e; });
 }
 const unitKey = (nb, it) => nb.kind === 'book' ? it.s : it.u;
