@@ -4,7 +4,7 @@ const OUT = '/home/user/app/shot/doc'; fs.mkdirSync(OUT, {recursive: true});
 const helpers = () => { window.closePlayIf = () => { if (SES){ SES.end = true; closePlay(); } }; window.st = (id, list, o) => { closePlayIf(); startSes(NB[id], list, o || {src: 'note', label: '確認'}); }; };
 (async () => {
   for (const dev of ['phone', 'land']){
-    const a = await open(dev, {scale: 2}), {page} = a, W = ms => page.waitForTimeout(ms), snap = async n => { await W(700); await page.screenshot({path: `${OUT}/${dev}-${n}.png`}); };
+    const a = await open(dev, {scale: 2, root: process.env.ROOT || '/home/user/app/site14'}), {page} = a, W = ms => page.waitForTimeout(ms), snap = async n => { await W(700); await page.screenshot({path: `${OUT}/${dev}-${n}.png`}); };
     const go = (d, tab) => page.evaluate(([d, tab]) => { if (tab){ NAV.tab = tab; NAV.st[tab].length = 1; } if (d) go(d); else render(true); }, [d, tab]);
     await page.evaluate(helpers);
     await snap('today'); await go('', 'notes'); await snap('notes'); await go('', 'rec'); await snap('rec');
