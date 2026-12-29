@@ -1,0 +1,17 @@
+<div id="gate" class="grid" hidden><form id="gateForm" autocomplete="on">
+  <div class="lb"><b>共テ暗記道場</b><small>身近な人だけで使う学習アプリです。</small></div>
+  <input type="text" name="username" value="kyote-anki" autocomplete="username" hidden>
+  <label class="pw" for="gatePw">パスワード</label>
+  <input id="gatePw" type="password" autocomplete="current-password" required>
+  <label class="ck"><input type="checkbox" id="gateShow">入力中の文字を表示する</label>
+  <label class="ck"><input type="checkbox" id="gateKeep" checked>この端末では次から入力しない</label>
+  <button class="btn" type="submit">開く</button>
+  <p id="gateMsg" role="status"></p>
+</form></div>
+<div id="app" class="grid">
+  <div id="panes"><section class="pane"><div class="load" id="boot">読みこんでいます…</div></section></div>
+  <nav id="tabs" aria-label="画面の切り替え"></nav>
+</div>
+<div id="play" class="grid" hidden></div>
+<div id="zoom" role="dialog" aria-label="元の過去問" hidden></div>
+<div id="toast" role="status"></div>
