@@ -5,7 +5,7 @@ process.env.NO_PROXY ??= '127.0.0.1,localhost'; delete process.env.NODE_OPTIONS;
 (async () => {
   const runs = JSON.parse(process.env.RUNS);
   for (const [name, src, extra] of runs){
-    const serve = spawn(C.command, ['serve', src, '--shell-dir', C.shellDir, '--runtime-dir', C.runtimeDir, '--uuid', '6c1f5de9-4f56-432f-9f60-99e6a094b3bc', ...extra], {stdio: ['ignore', 'pipe', 'inherit']}), ended = once(serve, 'exit');
+    const serve = spawn(C.command, ['serve', src, '--shell-dir', C.shellDir, '--runtime-dir', C.runtimeDir, '--uuid', process.env.UUID || '00000000-0000-4000-8000-000000000000', ...extra], {stdio: ['ignore', 'pipe', 'inherit']}), ended = once(serve, 'exit');
     try {
       const line = await new Promise((res, rej) => { readline.createInterface({input: serve.stdout}).once('line', res); serve.once('exit', () => rej(new Error('serve did not start'))); }), ready = JSON.parse(line);
       const b = await chromium.connectOverCDP(ready.cdp), page = await b.contexts()[0].newPage(); await page.goto(ready.shellUrl); let f; for (let i = 0; i < 60; i++){ f = page.frames().find(f => f.url().startsWith(ready.contentOrigin + '/')); if (f) break; await page.waitForTimeout(250); } await page.waitForTimeout(2500);
