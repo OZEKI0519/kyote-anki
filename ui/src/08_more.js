@@ -26,12 +26,12 @@ async function recPart(i, saveOnly){
 }
 async function recLoad(savedOnly){
   if (RA.el || RA.busy) return !!RA.el;
-  RA.busy = true; RA.msg = ''; if (!savedOnly){ RA.step = '音声を保存しています…'; lsShow(); }
+  RA.busy = true; RA.msg = ''; if (!savedOnly){ RA.step = `音声を${ENC_TXT ? '読みこんで' : '保存して'}います…`; lsShow(); }
   try {
     RA.meta = RA.meta || await getData('data/sysaudio.json'); RA.idx = RA.meta.idx;
     const buf = [];
     for (let i = 1; i <= RA.meta.parts; i++){
-      if (!savedOnly){ RA.step = `音声を保存しています… ${i}／${RA.meta.parts}`; lsShow(); }
+      if (!savedOnly){ RA.step = `音声を${ENC_TXT ? '読みこんで' : '保存して'}います… ${i}／${RA.meta.parts}`; lsShow(); }
       const b = await recPart(i, savedOnly); if (!b) return false;
       buf.push(b);
     }
@@ -119,7 +119,7 @@ function lsNow(){
   if (!w) return {h: '<p class="m">番号の範囲を確かめてください（1〜2027）</p>', p: 0};
   return {h: `<p class="no">${w.n}番<small>${R ? '／2027' : `（${list.indexOf(w) + 1}／${list.length}語）`}</small></p><p class="w" lang="en">${esc(w.w)}</p>${w.p ? `<p class="p">${esc(w.p)}</p>` : ''}<p class="m">${fmtMean(w.m)}</p>`, p: R ? w.n / 2027 : (list.indexOf(w) + 1) / list.length};
 }
-const lsBtn = () => LS.src === 'rec' && !RA.el ? RA.step ? esc(RA.step) : `${ic('sound', 24)}音声を保存して聞く` : lsOn() ? `${ic('pause', 24, 3)}一時停止` : `${ic('play', 24)}再生`;
+const lsBtn = () => LS.src === 'rec' && !RA.el ? RA.step ? esc(RA.step) : `${ic('sound', 24)}音声を${ENC_TXT ? '読みこんで' : '保存して'}聞く` : lsOn() ? `${ic('pause', 24, 3)}一時停止` : `${ic('play', 24)}再生`;
 const lsNote = () => RA.msg ? `<b style="color:var(--red)">${esc(RA.msg)}</b>` : LS.src !== 'rec' ? '端末の声で読みます。画面をつけたまま使ってください。' : RA.el ? ENC_TXT ? 'ほかのアプリに切りかえても続きます。この版（claude.ai）では、開くたびに読みこみます。' : '圏外でも、画面を消しても聞けます。' : ENC_TXT ? '約25MBを読みこみます。Wi-Fiのあるところで押してください。この版（claude.ai）は、圏外では使えません。' : 'はじめに1回だけ、約25MBを保存します（Wi-Fiのあるところで）。そのあとは、圏外でも、画面を消しても聞けます。';
 function lsShow(){
   const now = $('#lsnow'), pill = $('#pillbox');

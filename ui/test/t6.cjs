@@ -6,7 +6,7 @@ const DB = {docs: {}, subs: [], sets: 0, fail: null};   // まねの保存場所
 const mock = async (page, delay = 200) => {
   await page.exposeFunction('__set', async (path, v) => { DB.sets++; if (DB.fail) return DB.fail; if (JSON.stringify(v).length > 256 * 1024) return 'invalid_argument'; DB.docs[path] = JSON.parse(JSON.stringify(v)); for (const s of DB.subs) s(); return ''; });
   await page.exposeFunction('__all', () => DB.docs);
-  await page.addInitScript(delay => { const cbs = []; window.__push = async () => { const all = await window.__all(); for (const [pre, cb] of cbs) cb({docs: Object.entries(all).filter(([k]) => k.startsWith(pre + '/')).map(([k, v]) => ({id: k.slice(pre.length + 1), data: () => JSON.parse(JSON.stringify(v))})), metadata: {fromCache: false}}); };
+  await page.addInitScript(delay => { const cbs = [], ice = o => { if (o && typeof o === 'object'){ Object.values(o).forEach(ice); Object.freeze(o); } return o; }; window.__push = async () => { const all = await window.__all(); for (const [pre, cb] of cbs) cb({docs: Object.entries(all).filter(([k]) => k.startsWith(pre + '/')).map(([k, v]) => ({id: k.slice(pre.length + 1), data: () => ice(JSON.parse(JSON.stringify(v)))})), metadata: {fromCache: false}}); };
     window.claude = {use: async n => { await new Promise(r => setTimeout(r, delay)); return n === 'user' ? {id: async () => 'u1'} : {collection: pre => ({onSnapshot: cb => { cb({docs: [], metadata: {fromCache: true}}); cbs.push([pre, cb]); setTimeout(window.__push, delay); }, doc: id => ({set: async v => { const e = await window.__set(pre + '/' + id, v); if (e) throw Object.assign(new Error(e), {code: e}); }})})}; }}; }, delay);
   DB.subs.push(() => { page.evaluate(() => window.__push && window.__push()).catch(() => {}); });
 };
@@ -35,6 +35,8 @@ async function dev(srv, br, ls, opt = {}){
   console.log('2. 決めた量も合う');
   await A.page.clock.setFixedTime(new Date('2026-12-29T10:05:00+09:00')); await A.page.evaluate(() => { AMT.neu.sys = 30; AMT.cap = 50; saveAmt(); refreshNew(); SYNC.last = 0; SYNC.later(0); }); await W(900);
   ok('上限と新しく覚える数', await B.page.evaluate(() => [AMT.neu.sys, AMT.cap, TODAY.neu.sys.length]), [30, 50, 30]);
+  const err2 = await B.page.evaluate(() => { try { AMT.neu.sys = 20; AMT.from.sys = 2; saveAmt(); refreshNew(); (TODAY.rev.sys ??= []).push('sys-0009'); AMT.neu.sys = 30; AMT.from.sys = 1; saveAmt(); refreshNew(); TODAY.rev.sys.pop(); return ''; } catch(e){ return e.message; } });
+  ok('届いたあとで、2台目でも量を変えられる', err2, '');
   console.log('3. つながらないとき');
   DB.fail = 'unavailable'; await B.page.evaluate(() => { record(NB.sys, 'sys-0003', true); saveRec(NB.sys); logDay(NB.sys, true); SYNC.last = 0; SYNC.later(0); }); await W(700);
   ok('こちらの記録は残り、あとで送り直す', await B.page.evaluate(() => [!!rec(NB.sys, 'sys-0003'), SYNC.state, SYNC.dirty.has('rec-sys'), SYNC.dirty.has('days'), Object.values(SYNC.delta)[0].n]), [true, 'err', true, true, 1]);

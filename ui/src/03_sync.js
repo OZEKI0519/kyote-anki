@@ -31,8 +31,8 @@ const SYNC = {
         if (sent){ mergeDays(sent, SYNC.delta, true); SYNC.delta = sent; }
         SYNC.dirty.add(k);
         const c = e && e.code; SYNC.state = 'err';
-        if (['invalid_argument', 'quota_exceeded', 'revoked', 'not_granted', 'capability_disabled'].includes(c)){ SYNC.on = false; break; }
-        if (c === 'resource_exhausted' || c === 'unavailable'){ SYNC.last = Date.now() + 20000; break; }
+        if (['invalid_argument', 'quota_exceeded', 'revoked', 'not_granted', 'capability_disabled', 'capability_removed', 'transform_error'].includes(c)){ SYNC.on = false; break; }
+        SYNC.last = Date.now() + 20000; break;   // 混んでいる・つながらないとき：20秒以上あけて送り直す
       }
     }
     SYNC.busy = false; SYNC.last = Math.max(SYNC.last, Date.now());
@@ -103,7 +103,7 @@ function syncRead(){
   const snap = SYNC.snap, P = SP(); if (!snap) return 0;
   let ch = 0; SYNC.srv = {};
   for (const ds of snap.docs){
-    const v = ds.data(); if (!v || !ds.id.startsWith(P)) continue;
+    if (!ds.id.startsWith(P)) continue; const v = JSON.parse(JSON.stringify(ds.data() || null)); if (!v) continue;   // 届いたものは書きかえられないので、写しを使う
     const k = ds.id.slice(P.length); SYNC.srv[k] = v;
     if (k === 'conf') ch += mergeConf(v) ? 1 : 0;
     else if (k === 'today') ch += mergeToday(v) ? 1 : 0;

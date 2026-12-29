@@ -34,7 +34,7 @@ async function decryptBuf(key, buf){
   return crypto.subtle.decrypt({name: 'AES-GCM', iv: u.slice(0, 12)}, key, u.slice(12));
 }
 /* claude.ai に置いた版は .bin を置けないので、同じ暗号データを base64 の .b64.txt で読む */
-const ENC_TXT = !/(github\.io|localhost|127\.0\.0\.1)$/.test(location.hostname);
+const ENC_TXT = !/(\.github\.io|^localhost|^127\.0\.0\.1)$/.test(location.hostname);
 async function fetchEnc(p){
   const r = await fetch(ENC_TXT ? p.replace(/\.bin$/, '.b64.txt') : p, {cache: 'no-cache'});
   if (!r.ok) throw new Error(p + ' ' + r.status);
@@ -57,7 +57,7 @@ async function unlock(){
   const saved = kst('localStorage', 'getItem', KEY_STORE) || kst('sessionStorage', 'getItem', KEY_STORE);
   if (saved){ try { CRYPTO_KEY = await tryKey(b64d(saved)); return; } catch(e){ kst('localStorage', 'removeItem', KEY_STORE); kst('sessionStorage', 'removeItem', KEY_STORE); } }
   $('#gate').hidden = false; $('#app').hidden = true;
-  setTimeout(() => $('#gatePw').focus(), 50);
+  if (window === window.top) setTimeout(() => $('#gatePw').focus(), 50);   // 枠の中では、押すまで入力らんを選べない
   await new Promise(resolve => $('#gateForm').addEventListener('submit', async e => {
     e.preventDefault();
     $('#gateMsg').textContent = '確かめています…';
