@@ -51,6 +51,9 @@ for (const f of files.sort()) {
   const bytes = fs.readFileSync(f);
   if (f.endsWith('.json')) JSON.parse(bytes.toString('utf8'));   // 壊れたJSONを入れない
   const out = path.join(encDir, rel + '.bin'); keep.add(rel + '.bin');
+  // 音声のファイル名には中身のハッシュが入っている。同じ名前の暗号ファイルがあれば中身も同じなので、作り直さない
+  // （共有フォルダはMP3の先頭に情報を書き足すため、そのまま使うと再生位置がずれる）
+  if (f.endsWith('.part') && oldMac[rel] && fs.existsSync(out)) { macs[rel] = oldMac[rel]; continue; }
   macs[rel] = await mac(bytes);
   if (oldMac[rel] === macs[rel] && fs.existsSync(out)) continue;
   fs.writeFileSync(out, await enc(key, bytes)); changed++;
